@@ -131,7 +131,7 @@ label.sc input{width:auto;margin-bottom:2px}
     <button data-view="compare">历史对比</button>
     <button data-view="mentor">导师批注</button>
     <button data-view="bank">追问题库</button>
-    <button data-view="survey">试用反馈</button>
+    <button data-view="survey">用户调研</button>
   </nav>
 </header>
 
@@ -291,7 +291,7 @@ function renderDash(){
   const modules = [
     ['表现分析仪','录制 · 转写 · 语速 · 口头禅 · 停顿 · 音量 · 翻页计时 · 单次报告','本原型已可用（浏览器本地完成）','ok'],
     ['导师协作','领域匹配 · 时间轴批注 · 真实题库与模拟追问 · 视频连线','批注界面与题库为演示版，导师侧后接','warn'],
-    ['试用反馈','问卷模板 · 收集答卷 · 数据图表 · 评委预期问答','本原型已可用（浏览器本地完成）','ok'],
+    ['用户调研','问卷模板 · 收集答卷 · 数据图表 · 评委预期问答','本原型已可用（浏览器本地完成）','ok'],
     ['案例库','匿名案例沉淀，越用越准','占位，随使用积累','']
   ];
   const recent = sessions.slice(0,6).map(s=>{
@@ -1201,7 +1201,7 @@ function renderBank(){
 }
 
 /* ================================================================
-   试用反馈工具（问卷模板 / 收集 / 图表 / 预期问答）
+   用户调研工具（问卷模板 / 收集 / 图表 / 预期问答）
 ================================================================ */
 const SURVEY_TEMPLATES = {
   '通用': [
@@ -1287,7 +1287,7 @@ function pct(a,b){ return b ? Math.round(a/b*100)+'%' : '0%'; }
 
 function renderSurvey(){
   const el = $('#survey-body');
-  let html = '<div class="card" style="padding:10px 14px"><div class="flexbar"><h2 style="margin:0">试用反馈工具</h2><span class="spacer"></span>'
+  let html = '<div class="card" style="padding:10px 14px"><div class="flexbar"><h2 style="margin:0">用户调研工具</h2><span class="spacer"></span>'
     + '<button class="btn btn-mini" data-svtab="list">我的问卷</button>'
     + '<button class="btn btn-mini" data-svtab="new">新建问卷</button></div>'
     + '<p class="muted" style="margin:6px 0 0">三步拿到能写进 PPT 的验证数据：按赛道选一份问卷模板并修改 → 发给真实用户填写（导出成问卷网页文件，或当面访谈时直接录入）→ 导入答卷，自动生成图表和评委预期问答。</p></div>';
@@ -1541,7 +1541,8 @@ function bindSurvey(){
   /* 列表与结果页操作 */
   root.querySelectorAll('[data-svop]').forEach(b=>b.onclick = async ()=>{
     const op = b.dataset.svop; const id = b.dataset.id;
-    if(op==='edit'){ SV.editing = id; renderSurvey(); }
+    if(op==='list'){ SV.editing = SV.fillId = SV.resultId = null; SV.tab = 'list'; renderSurvey(); }
+    else if(op==='edit'){ SV.editing = id; renderSurvey(); }
     else if(op==='fill'){ SV.fillId = id; renderSurvey(); }
     else if(op==='result'){ SV.resultId = id; renderSurvey(); }
     else if(op==='export'){ const s = getSurvey(id); downloadBlob(new Blob([exportSurveyHTML(s)], {type:'text/html;charset=utf-8'}), s.name+'-问卷.html'); }
