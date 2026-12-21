@@ -214,6 +214,7 @@ let settings = Object.assign(
 );
 let currentReportId = null;
 let currentView = 'dash';
+let bankLog = LS.get('rc_bank_log', {});
 
 function persistSessions(){ LS.set('rc_sessions', sessions); }
 function persistSettings(){ LS.set('rc_settings', settings); }
@@ -291,11 +292,42 @@ function renderDash(){
   +'<div class="grid g4">'+modules.map(m=>
      '<div class="card" style="margin:0"><h3 style="margin-top:0">'+m[0]+'</h3><p class="muted" style="margin:0">'+m[1]+'</p>'+(m[3]?'<span class="badge '+m[3]+'">'+m[2]+'</span>':'<span class="badge">'+m[2]+'</span>')+'</div>').join('')
   +'</div></div>'
-  +'<div class="card"><div class="flexbar"><h2 style="margin:0">最近的排练</h2><span class="spacer"></span><button class="btn primary" id="dash-go">▶ 开始新一轮排练</button></div>'
+  +'<div class="card"><div class="flexbar"><h2 style="margin:0">最近的排练</h2><span class="spacer"></span><button class="btn" id="dash-backup">导出数据备份</button><button class="btn" id="dash-import">导入数据</button><button class="btn primary" id="dash-go">▶ 开始新一轮排练</button></div>'
+  +'<p class="muted" style="margin:6px 0 0">数据都存在这台电脑的浏览器里：换电脑或清理浏览器数据前，先用「导出数据备份」存一份 JSON，到新电脑上导入即可恢复（录像体积大，不含在备份里）。</p>'
+  +'<input type="file" id="dash-file" accept=".json,application/json" style="display:none">'
   +(sessions.length ? '<table style="margin-top:10px"><thead><tr><th>演练</th><th>时间</th><th>时长</th><th>平均语速</th><th>口头禅</th></tr></thead><tbody>'+recent+'</tbody></table>'
                    : '<div class="empty">还没有排练记录。点右上角「开始新一轮排练」，允许摄像头和麦克风，讲完第一轮就有报告了。</div>')
   +'</div>';
   $('#dash-go').onclick = ()=>showView('practice');
+  $('#dash-backup').onclick = ()=>{
+    const data = { app:'pitchmate', version:1, exportedAt:Date.now(), sessions, settings, bankLog };
+    downloadBlob(new Blob([JSON.stringify(data)], {type:'application/json'}), 'pitchmate-backup-'+new Date().toISOString().slice(0,10)+'.json');
+  };
+  $('#dash-import').onclick = ()=>$('#dash-file').click();
+  $('#dash-file').onchange = e=>{
+    const f = e.target.files[0]; if(!f) return;
+    const r = new FileReader();
+    r.onload = ()=>{
+      try{
+        const d = JSON.parse(r.result);
+        if(d.app!=='pitchmate' || !Array.isArray(d.sessions)) throw new Error('bad');
+        let added=0, updated=0;
+        d.sessions.forEach(s=>{
+          const i = sessions.findIndex(x=>x.id===s.id);
+          if(i>=0){ if((s.createdAt||0) >= (sessions[i].createdAt||0)){ sessions[i]=s; updated++; } }
+          else { sessions.push(s); added++; }
+        });
+        sessions.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+        if(d.settings){ settings = Object.assign(settings, d.settings); persistSettings(); }
+        if(d.bankLog){ bankLog = Object.assign(bankLog, d.bankLog); LS.set('rc_bank_log', bankLog); }
+        persistSessions();
+        alert('导入完成：新增 '+added+' 次排练，更新 '+updated+' 次。');
+        renderDash();
+      }catch(err){ alert('这不是有效的 PitchMate 备份文件。'); }
+    };
+    r.readAsText(f);
+    e.target.value='';
+  };
   el.querySelectorAll('tr[data-open]').forEach(tr=>tr.onclick = ()=>{ currentReportId = tr.dataset.open; showView('report'); });
 }
 
@@ -603,12 +635,17 @@ async function renderReport(){
   const m = sess.metrics || (sess.metrics = computeMetrics(sess));
   const sel = '<div class="card" style="padding:10px 14px"><div class="flexbar"><label class="muted" style="margin:0">查看：</label><select id="rp-sel" style="max-width:420px">'
     + sessions.map(s=>'<option value="'+s.id+'"'+(s.id===sess.id?' selected':'')+'>'+escHtml(s.name)+'（'+new Date(s.createdAt).toLocaleDateString('zh-CN')+'）</option>').join('')
-    + '</select><span class="spacer"></span><button class="btn btn-mini" id="rp-re">🔁 依据修正重算</button><button class="btn btn-mini" id="rp-del">🗑 删除本次</button></div></div>';
+    + '</select><span class="spacer"></span><button class="btn btn-mini" id="rp-ren">✏️ 重命名</button><button class="btn btn-mini" id="rp-exp">📄 导出报告</button><button class="btn btn-mini" id="rp-re">🔁 依据修正重算</button><button class="btn btn-mini" id="rp-del">🗑 删除本次</button></div></div>';
   el.innerHTML = sel + await reportHTML(sess);
   $('#rp-sel').onchange = e=>{ currentReportId = e.target.value; renderReport(); };
   $('#rp-re').onclick = ()=>{
     sess.metrics = computeMetrics(sess); persistSessions(); renderReport();
   };
+  $('#rp-ren').onclick = ()=>{
+    const n = prompt('新的演练名称：', sess.name);
+    if(n && n.trim()){ sess.name = n.trim(); persistSessions(); renderReport(); }
+  };
+  $('#rp-exp').onclick = ()=>{ exportReport(sess); };
   $('#rp-del').onclick = async ()=>{
     if(!confirm('删除「'+sess.name+'」及其录像？不可恢复。')) return;
     const i = sessions.indexOf(sess); sessions.splice(i,1); persistSessions();
@@ -801,6 +838,56 @@ function bindReportEvents(sess){
 }
 
 /* ================================================================
+   报告导出（独立 HTML，可发队友/导师、可打印）
+================================================================ */
+function downloadBlob(blob, filename){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 8000);
+}
+function buildExportHTML(sess){
+  const m = sess.metrics || computeMetrics(sess);
+  const dur = sess.durationSec||0;
+  currentDurCache = dur||1;
+  const css = document.querySelector('style').textContent;
+  const overLimit = dur > (sess.limitMin||8)*60;
+  const tr = sess.transcript||[];
+  const cmts = sess.comments||[];
+  const body =
+    '<div class="card"><div class="flexbar"><h1 style="margin:0">'+escHtml(sess.name)+' · 表现报告</h1></div>'
+    +'<p class="muted">排练时间 '+new Date(sess.createdAt).toLocaleString('zh-CN',{hour12:false})+' · 限时 '+fmtT((sess.limitMin||8)*60)+' · 实际 '+fmtT(dur)+(overLimit?'（超时）':'')+'</p>'
+    +(sess.degraded?'<div class="banner warn">该次为降级模式：无实时转写，语速与口头禅缺失。</div>':'')
+    +'<div class="grid g4" style="margin-bottom:4px">'
+    + stat(fmtT(dur), '总时长'+(overLimit?'（已超时）':''), overLimit?'bad':'')
+    + stat(m.totalChars, '转写字数', '')
+    + stat(m.avgSpeed?m.avgSpeed+' 字/分':'—', '平均语速（参考 '+settings.speedMin+'–'+settings.speedMax+'）', m.avgSpeed>settings.speedMax?'bad':(m.avgSpeed&&m.avgSpeed<settings.speedMin?'warn':''))
+    + stat(m.fillerCount, '口头禅（'+m.fillersPerMin+' 次/分）', m.fillersPerMin>6?'warn':'')
+    +'</div>'
+    +'<div class="tagline">'+markersOnLine(sess,true)+'</div>'
+    +'<div class="muted" style="margin-top:24px">时间轴：红=口头禅，橙=长停顿，蓝=批注</div></div>'
+    + '<div class="card">'
+    + (m.windows.length?'<h3>语速曲线（10 秒滑动窗口，绿色带为参考区间）</h3>'+svgSpeed(m.windows,dur):'')
+    + (sess.volume&&sess.volume.length?'<h3>音量波动（相对值）</h3>'+svgVolume(sess.volume,dur):'')
+    + '<h3>逐页用时 vs 预算</h3>'+pageUsageHTML(sess)
+    + '<h3>停顿（≥ '+settings.pauseSec+' 秒）</h3>'+pauseHTML(sess)
+    + '<h3>口头禅明细</h3>'+fillerHTML(sess)
+    + '</div>'
+    + '<div class="card"><h2>改法建议</h2><ul class="tight">'+buildTips(sess,m).map(t=>'<li>'+t+'</li>').join('')+'</ul></div>'
+    + (cmts.length?'<div class="card"><h2>导师批注</h2>'+cmts.map(c=>'<div class="kv"><span><b>'+fmtT(c.t)+'</b> '+escHtml(c.text)+'<br><span class="muted">'+escHtml(c.author||'')+'</span></span></div>').join('')+'</div>':'')
+    + '<div class="card"><h2>转写全文</h2>'+(tr.length?tr.map(s=>'<div class="seg"><span class="t">'+fmtT(s.t0)+'</span>'+escHtml(s.text)+'</div>').join(''):'<div class="empty">无</div>')+'</div>';
+  return '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+escHtml(sess.name)+' · 表现报告</title><style>'+css
+    + '\nbody{background:#fff}\n.clickseek{text-decoration:none;color:inherit;cursor:default}\n.tagline i,.timeline i{cursor:default}\n'
+    + '</style></head><body><main style="max-width:1080px;margin:0 auto;padding:24px 20px 60px">'+body
+    + '</main><footer style="max-width:1080px;margin:0 auto;padding:0 20px 40px;color:#6b7280;font-size:12px">PitchMate 路演伙伴 导出的报告 · 指标口径：语速参考 '+settings.speedMin+'–'+settings.speedMax+' 字/分，停顿阈值 '+settings.pauseSec+' 秒。需要回看录像请在原页面打开本次会话。</footer></body></html>';
+}
+function exportReport(sess){
+  const html = buildExportHTML(sess);
+  downloadBlob(new Blob([html], {type:'text/html;charset=utf-8'}), (sess.name||'排练')+'-表现报告.html');
+}
+
+/* ================================================================
    历史对比
 ================================================================ */
 function renderCompare(){
@@ -943,6 +1030,7 @@ function renderBank(){
     return '<div class="qcard"><b>Q'+(qi+1)+' · '+escHtml(q.q)+'</b>'
       +'<div class="src">'+escHtml(q.src)+'</div>'
       +q.tags.map(t=>'<span class="badge brand">'+t+'</span>').join('')
+      +(bankLog[qi]?'<span class="badge ok">练过 '+bankLog[qi].count+' 次</span>':'')
       +'<div style="margin-top:6px"><button class="btn btn-mini" data-drill="'+qi+'">选这道题演练</button>'
       +' <button class="btn btn-mini" data-peek="'+qi+'">查看追问链与要点</button></div>'
       +'<div class="peek" data-peekbox="'+qi+'" style="display:none;margin-top:8px"><ol class="chain">'+q.chain.map(c=>'<li>'+escHtml(c)+'</li>').join('')+'</ol>'
@@ -973,6 +1061,12 @@ function renderBank(){
     if(!drill.answered){
       html += '<textarea id="bk-ans" rows="4" placeholder="写下你的回答（练口头表达，也练文字组织）……"></textarea>'
         + '<div style="margin-top:8px"><button class="btn primary" id="bk-submit">提交回答，开始被追问</button></div>';
+      const prev = bankLog[drill.qi];
+      if(prev && prev.answers && prev.answers.length){
+        const lastA = prev.answers[prev.answers.length-1];
+        const txt = lastA.text||'';
+        html += '<div class="banner info" style="margin-top:10px">这道题你练过 '+prev.count+' 次。上次回答：'+escHtml(txt.slice(0,140))+(txt.length>140?'…':'')+'</div>';
+      }
     } else {
       html += '<div class="qcard" style="background:#fafbfc"><b>你的回答</b><p>'+escHtml(drill.ans||'（空）')+'</p></div>';
       html += '<ol class="chain" style="padding-left:20px">'
@@ -987,7 +1081,16 @@ function renderBank(){
     }
     body.innerHTML = html;
     const sub = $('#bk-submit');
-    if(sub) sub.onclick = ()=>{ drill.ans = $('#bk-ans').value; drill.answered = true; renderDrill(); };
+    if(sub) sub.onclick = ()=>{
+      drill.ans = $('#bk-ans').value;
+      drill.answered = true;
+      const log = bankLog[drill.qi] = bankLog[drill.qi] || {count:0, answers:[]};
+      log.count++; log.last = Date.now();
+      log.answers.push({at:Date.now(), text:drill.ans||''});
+      if(log.answers.length>5) log.answers.shift();
+      LS.set('rc_bank_log', bankLog);
+      renderDrill();
+    };
     const nx = $('#bk-next');
     if(nx) nx.onclick = ()=>{ drill.step++; renderDrill(); };
     const ag = $('#bk-again');
