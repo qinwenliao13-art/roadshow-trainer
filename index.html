@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>路演训练营 · 排练训练系统（原型 v0.1）</title>
+<style>
+:root{
+  --bg:#f5f7fa; --card:#ffffff; --ink:#1f2937; --ink2:#6b7280;
+  --brand:#3b5bfd; --brand-ink:#fff; --brand-bg:#eef1ff;
+  --ok:#0e9f6e; --ok-bg:#e6f7f0; --warn:#d97706; --warn-bg:#fdf3e3;
+  --bad:#dc2626; --bad-bg:#fdecec; --line:#e5e7eb;
+  --radius:12px; --shadow:0 1px 3px rgba(16,24,40,.08),0 1px 2px rgba(16,24,40,.04);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.65 -apple-system,"PingFang SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif}
+.topbar{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line);padding:0 20px;display:flex;align-items:center;gap:22px;flex-wrap:wrap;box-shadow:var(--shadow)}
+.brand{font-weight:700;font-size:16px;padding:12px 0;display:flex;align-items:center;gap:8px}
+.brand .tag{font-weight:500;font-size:12px;color:var(--ink2);background:var(--brand-bg);border-radius:99px;padding:2px 10px}
+nav{display:flex;gap:2px;flex-wrap:wrap}
+nav button{border:0;background:transparent;padding:10px 13px;font:inherit;color:var(--ink2);cursor:pointer;border-radius:8px 8px 0 0}
+nav button:hover{color:var(--ink);background:#f3f4f6}
+nav button.on{color:var(--brand);font-weight:600;box-shadow:inset 0 -2px 0 var(--brand)}
+main{max-width:1080px;margin:0 auto;padding:22px 20px 60px}
+.view{display:none}
+.view.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin-bottom:16px;box-shadow:var(--shadow)}
+h1{font-size:22px;margin:.2em 0 .4em}
+h2{font-size:17px;margin:.1em 0 .6em}
+h3{font-size:14px;margin:1em 0 .4em;color:var(--ink)}
+p{margin:.4em 0}
+.muted{color:var(--ink2);font-size:13px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+button.btn{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 16px}
+button.btn:hover{background:#f3f4f6}
+button.btn.primary{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+button.btn.danger{background:var(--bad);border-color:var(--bad);color:#fff}
+button.btn.big{font-size:16px;padding:12px 30px}
+button.btn:disabled{opacity:.45;cursor:not-allowed}
+input[type=text],input[type=number],textarea,select{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);width:100%}
+textarea{resize:vertical}
+label.fld{display:block;margin:10px 0 4px;font-size:13px;color:var(--ink2)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:end}
+.row>*{flex:1;min-width:130px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+th{color:var(--ink2);font-weight:600;background:#fafbfc}
+tr.clickable{cursor:pointer}
+tr.clickable:hover{background:#f6f8ff}
+.badge{display:inline-block;font-size:12px;border-radius:99px;padding:1px 9px;margin:0 4px 4px 0;background:#f3f4f6;color:var(--ink2)}
+.badge.ok{background:var(--ok-bg);color:var(--ok)}
+.badge.warn{background:var(--warn-bg);color:var(--warn)}
+.badge.bad{background:var(--bad-bg);color:var(--bad)}
+.badge.brand{background:var(--brand-bg);color:var(--brand)}
+.stat{display:flex;flex-direction:column;gap:2px}
+.stat b{font-size:22px;font-weight:700}
+.stat span{font-size:12px;color:var(--ink2)}
+.stat.warn b{color:var(--warn)}
+.stat.bad b{color:var(--bad)}
+.stat.ok b{color:var(--ok)}
+.banner{border-radius:10px;padding:10px 14px;margin:10px 0;font-size:13px}
+.banner.warn{background:var(--warn-bg);color:var(--warn)}
+.banner.info{background:var(--brand-bg);color:var(--brand)}
+.banner.bad{background:var(--bad-bg);color:var(--bad)}
+svg.chart{width:100%;height:auto;display:block}
+details.adv{margin-top:12px}
+details.adv summary{cursor:pointer;color:var(--ink2);font-size:13px}
+.budgets{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.budgets input{width:72px;text-align:center}
+#live{display:none}
+#live-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}
+@media(max-width:860px){#live-grid{grid-template-columns:1fr}}
+#live-video-wrap{position:relative;background:#111;border-radius:10px;overflow:hidden;aspect-ratio:4/3}
+#live-video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block}
+#live-overlay{position:absolute;left:10px;top:10px;right:10px;display:flex;gap:8px;flex-wrap:wrap}
+#live-overlay .chip{background:rgba(0,0,0,.55);color:#fff;border-radius:8px;padding:3px 10px;font-size:12px}
+#live-overlay .chip.warn{background:rgba(217,119,6,.85)}
+#live-overlay .chip.bad{background:rgba(220,38,38,.85)}
+#progress{height:8px;background:#e5e7eb;border-radius:99px;overflow:hidden;margin:8px 0}
+#progress i{display:block;height:100%;background:var(--brand);width:0%}
+#volmeter{height:12px;background:#e5e7eb;border-radius:99px;overflow:hidden;margin:6px 0 2px}
+#volmeter i{display:block;height:100%;background:var(--ok);width:0%}
+#live-transcript{height:170px;overflow-y:auto;background:#fafbfc;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:13px}
+#live-interim{color:var(--ink2)}
+.seg{margin:2px 0;cursor:text}
+.seg .t{color:var(--brand);font-size:11px;margin-right:6px;font-family:ui-monospace,Menlo,monospace}
+mark.fl{background:#fde2e2;color:var(--bad);border-radius:3px;padding:0 1px}
+.tagline{height:26px;position:relative;background:#eef0f4;border-radius:8px;margin:10px 0}
+.tagline i{position:absolute;top:0;width:6px;height:26px;border-radius:3px;cursor:pointer}
+.tagline i:hover{outline:2px solid var(--brand)}
+.timeline{position:relative;height:34px;background:#eef0f4;border-radius:8px;margin:12px 0 26px;cursor:pointer}
+.timeline i{position:absolute;top:0;width:5px;height:34px;border-radius:3px}
+.timeline .lbl{position:absolute;top:36px;font-size:10px;color:var(--ink2);transform:translateX(-50%)}
+.kv{display:flex;justify-content:space-between;font-size:13px;padding:3px 0;border-bottom:1px dashed var(--line)}
+.kv:last-child{border:0}
+ul.tight{margin:.4em 0;padding-left:20px}
+ul.tight li{margin:.25em 0}
+.qcard{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0}
+.qcard .src{font-size:12px;color:var(--ink2)}
+.chain li{margin:.35em 0}
+.btn-mini{font-size:12px;padding:3px 10px;border-radius:7px}
+.clickseek{color:var(--brand);cursor:pointer;text-decoration:underline dotted}
+video.player{width:100%;border-radius:10px;background:#000;max-height:420px}
+.empty{padding:26px 0;text-align:center;color:var(--ink2)}
+footer{max-width:1080px;margin:0 auto;padding:0 20px 40px;color:var(--ink2);font-size:12px}
+.flexbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.spacer{flex:1}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">🎤 路演训练营 <span class="tag">原型 v0.1 · 对应方案第一步：语音分析</span></div>
+  <nav id="nav">
+    <button data-view="dash" class="on">工作台</button>
+    <button data-view="practice">开始排练</button>
+    <button data-view="report">分析报告</button>
+    <button data-view="compare">历史对比</button>
+    <button data-view="mentor">导师批注</button>
+    <button data-view="bank">追问题库</button>
+    <button data-view="survey">问卷反馈</button>
+  </nav>
+</header>
+
+<main>
+
+<section id="view-dash" class="view on"><div id="dash-body"></div></section>
+
+<section id="view-practice" class="view">
+  <div class="card" id="setup">
+    <h1>新一次排练</h1>
+    <p class="muted">打开网页即可练：允许摄像头和麦克风，对着镜头讲完一轮，系统自动生成表现报告。建议使用 Chrome / Edge。录像只保存在你本机浏览器里，不会上传。</p>
+    <div class="row">
+      <div><label class="fld">演练名称</label><input type="text" id="p-name" placeholder="例如：国赛第一轮 P1-P10"></div>
+      <div><label class="fld">总限时（分钟）</label><input type="number" id="p-limit" value="8" min="1" max="60"></div>
+      <div><label class="fld">PPT 页数</label><input type="number" id="p-pages" value="10" min="1" max="60"></div>
+    </div>
+    <label class="fld">每页时间预算（秒，可微调，默认按限时均分）</label>
+    <div class="budgets" id="p-budgets"></div>
+    <details class="adv">
+      <summary>高级设置：口头禅词表 / 语速参考区间 / 停顿阈值</summary>
+      <div class="row" style="margin-top:8px">
+        <div><label class="fld">口头禅词表（逗号分隔）</label><input type="text" id="s-fillers"></div>
+        <div><label class="fld">语速下限（字/分）</label><input type="number" id="s-smin" min="80" max="280"></div>
+        <div><label class="fld">语速上限（字/分）</label><input type="number" id="s-smax" min="200" max="500"></div>
+        <div><label class="fld">停顿判定（秒）</label><input type="number" id="s-psec" step="0.5" min="1" max="6"></div>
+      </div>
+      <p class="muted">保存后对之后所有排练生效；报告页也可以对转写文本做人工修正再重算指标。</p>
+    </details>
+    <div style="margin-top:16px"><button class="btn primary big" id="btn-start">▶ 开始排练</button></div>
+  </div>
+
+  <div class="card" id="live">
+    <div class="flexbar" style="margin-bottom:10px">
+      <h2 style="margin:0" id="live-title">排练中</h2>
+      <span class="spacer"></span>
+      <button class="btn primary" id="btn-flip">📄 翻页（空格键）</button>
+      <button class="btn danger" id="btn-stop">■ 结束并生成报告</button>
+    </div>
+    <div id="live-grid">
+      <div>
+        <div id="live-video-wrap">
+          <video id="live-video" muted playsinline autoplay></video>
+          <div id="live-overlay">
+            <span class="chip" id="chip-time">0:00</span>
+            <span class="chip" id="chip-page">第 1 页</span>
+            <span class="chip" id="chip-left" style="display:none"></span>
+          </div>
+        </div>
+        <div id="progress"><i></i></div>
+        <div class="muted" id="live-note">音量条：</div>
+        <div id="volmeter"><i></i></div>
+        <div class="muted" id="live-pages" style="margin-top:8px"></div>
+      </div>
+      <div>
+        <div class="muted">实时转写（供校对，最终指标以此为准）</div>
+        <div id="live-transcript"><span id="live-interim"></span><div id="live-final"></div></div>
+        <div id="live-asrnote" style="margin-top:8px"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="view-report" class="view"><div id="report-body"></div></section>
+<section id="view-compare" class="view"><div id="compare-body"></div></section>
+<section id="view-mentor" class="view"><div id="mentor-body"></div></section>
+<section id="view-bank" class="view"><div id="bank-body"></div></section>
+<section id="view-survey" class="view"><div id="survey-body"></div></section>
+
+</main>
+<footer>路演排练训练系统 · 原型版。录像、转写与指标全部在本机浏览器内处理；正式版方案见《路演排练训练系统产品方案.docx》。</footer>
+
+<script>
+"use strict";
+/* ---------- 基础工具 ---------- */
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const LS = {
+  get(k,d){ try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?d:v; }catch(e){ return d; } },
+  set(k,v){ localStorage.setItem(k, JSON.stringify(v)); }
+};
+function escReg(w){ return w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); }
+function escHtml(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function fmtT(s){ s=Math.max(0,Math.round(s)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
+function uid(){ return 's'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+
+/* ---------- 全局状态 ---------- */
+let sessions = LS.get('rc_sessions', []);
+let settings = Object.assign(
+  { fillers:'嗯,啊,呃,然后,就是,那个,这个,对吧,其实', speedMin:160, speedMax:300, pauseSec:2 },
+  LS.get('rc_settings', {}) || {}
+);
+let currentReportId = null;
+let currentView = 'dash';
+
+function persistSessions(){ LS.set('rc_sessions', sessions); }
+function persistSettings(){ LS.set('rc_settings', settings); }
+function getSession(id){ return sessions.find(s=>s.id===id); }
+
+/* ---------- IndexedDB：存录像 blob ---------- */
+function idb(){
+  return new Promise((res,rej)=>{
+    const r = indexedDB.open('rc_db', 1);
+    r.onupgradeneeded = e => { e.target.result.createObjectStore('videos'); };
+    r.onsuccess = e => res(e.target.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+async function saveVideo(id, blob){
+  try{ const db = await idb(); return new Promise((res,rej)=>{
+    const tx = db.transaction('videos','readwrite');
+    tx.objectStore('videos').put(blob, id);
+    tx.oncomplete = res; tx.onerror = ()=>rej(tx.error);
+  }); }catch(e){ console.warn('录像保存失败', e); }
+}
+async function loadVideo(id){
+  try{ const db = await idb(); return new Promise(res=>{
+    const tx = db.transaction('videos','readonly');
+    const rq = tx.objectStore('videos').get(id);
+    rq.onsuccess = ()=>res(rq.result||null); rq.onerror = ()=>res(null);
+  }); }catch(e){ return null; }
+}
+async function delVideo(id){
+  try{ const db = await idb(); return new Promise(res=>{
+    const tx = db.transaction('videos','readwrite');
+    tx.objectStore('videos').delete(id);
+    tx.oncomplete = res; tx.onerror = ()=>res();
+  }); }catch(e){}
+}
+
+/* ---------- 导航 ---------- */
+$('#nav').addEventListener('click', e=>{
+  const b = e.target.closest('button[data-view]'); if(!b) return;
+  showView(b.dataset.view);
+});
+function showView(v){
+  if(R.recording && v!=='practice'){ alert('排练进行中，请先结束本次排练再切换页面。'); return; }
+  currentView = v;
+  $$('#nav button').forEach(b=>b.classList.toggle('on', b.dataset.view===v));
+  $$('.view').forEach(x=>x.classList.remove('on'));
+  $('#view-'+v).classList.add('on');
+  if(v==='dash') renderDash();
+  if(v==='report') renderReport();
+  if(v==='compare') renderCompare();
+  if(v==='mentor') renderMentor();
+  if(v==='bank') renderBank();
+  if(v==='survey') renderSurvey();
+  if(v==='practice') syncSetupUI();
+}
+
+/* ================================================================
+   工作台
+================================================================ */
+function renderDash(){
+  const el = $('#dash-body');
+  const modules = [
+    ['表现分析仪','录制 · 转写 · 语速 · 口头禅 · 停顿 · 音量 · 翻页计时 · 单次报告','本原型已可用（浏览器本地完成）','ok'],
+    ['导师协作','领域匹配 · 时间轴批注 · 真实题库与模拟追问 · 视频连线','批注界面与题库为演示版，导师侧后接','warn'],
+    ['试用反馈','问卷访谈模板 · 数据图表 · 预期问答','占位，对应方案第三步',''],
+    ['案例库','匿名案例沉淀，越用越准','占位，随使用积累','']
+  ];
+  const recent = sessions.slice(0,6).map(s=>{
+    const m = s.metrics||{};
+    return '<tr class="clickable" data-open="'+s.id+'"><td>'+escHtml(s.name)+'</td><td>'+new Date(s.createdAt).toLocaleString('zh-CN',{hour12:false})+'</td><td>'+fmtT(s.durationSec||0)+'</td><td>'+(m.avgSpeed||0)+' 字/分</td><td>'+(m.fillerCount||0)+' 次</td></tr>';
+  }).join('');
+  el.innerHTML =
+  '<div class="card"><h1>把路演练在赛前，而不是赌在现场</h1>'
+  +'<p>对着摄像头完整讲一轮，系统自动测出语速、口头禅、停顿、音量和每页用时，生成能定位到具体时间点的表现报告；再请往届获资团队在报告上逐条批注。下面是系统四个模块的当前状态：</p>'
+  +'<div class="grid g4">'+modules.map(m=>
+     '<div class="card" style="margin:0"><h3 style="margin-top:0">'+m[0]+'</h3><p class="muted" style="margin:0">'+m[1]+'</p>'+(m[3]?'<span class="badge '+m[3]+'">'+m[2]+'</span>':'<span class="badge">'+m[2]+'</span>')+'</div>').join('')
+  +'</div></div>'
+  +'<div class="card"><div class="flexbar"><h2 style="margin:0">最近的排练</h2><span class="spacer"></span><button class="btn primary" id="dash-go">▶ 开始新一轮排练</button></div>'
+  +(sessions.length ? '<table style="margin-top:10px"><thead><tr><th>演练</th><th>时间</th><th>时长</th><th>平均语速</th><th>口头禅</th></tr></thead><tbody>'+recent+'</tbody></table>'
+                   : '<div class="empty">还没有排练记录。点右上角「开始新一轮排练」，允许摄像头和麦克风，讲完第一轮就有报告了。</div>')
+  +'</div>';
+  $('#dash-go').onclick = ()=>showView('practice');
+  el.querySelectorAll('tr[data-open]').forEach(tr=>tr.onclick = ()=>{ currentReportId = tr.dataset.open; showView('report'); });
+}
+
+/* ================================================================
+   排练：设置 + 录制引擎
+================================================================ */
+let budgetList = [];
+function syncSetupUI(){
+  $('#s-fillers').value = settings.fillers;
+  $('#s-smin').value = settings.speedMin;
+  $('#s-smax').value = settings.speedMax;
+  $('#s-psec').value = settings.pauseSec;
+  rebuildBudgets();
+}
+function rebuildBudgets(keep){
+  const pages = Math.max(1, parseInt($('#p-pages').value)||10);
+  const limit = Math.max(1, parseFloat($('#p-limit').value)||8);
+  const even = Math.round(limit*60/pages);
+  if(!keep || keep.length!==pages) budgetList = Array.from({length:pages},()=>even);
+  const box = $('#p-budgets');
+  box.innerHTML = budgetList.map((v,i)=>'<input type="number" data-b="'+i+'" value="'+v+'" min="5" max="600" title="第'+(i+1)+'页预算（秒）">').join('');
+  box.querySelectorAll('input').forEach(inp=>inp.onchange = ()=>{
+    budgetList[+inp.dataset.b] = Math.max(5, parseInt(inp.value)||budgetList[+inp.dataset.b]);
+  });
+}
+$('#p-pages').addEventListener('change', ()=>rebuildBudgets());
+$('#p-limit').addEventListener('change', ()=>rebuildBudgets());
+['#s-fillers','#s-smin','#s-smax','#s-psec'].forEach(sel=>{
+  $(sel).addEventListener('change', saveSettingsFromUI);
+});
+function saveSettingsFromUI(){
+  settings.fillers = $('#s-fillers').value.trim() || settings.fillers;
+  settings.speedMin = Math.max(80, parseInt($('#s-smin').value)||160);
+  settings.speedMax = Math.max(settings.speedMin+40, parseInt($('#s-smax').value)||300);
+  settings.pauseSec = Math.max(1, parseFloat($('#s-psec').value)||2);
+  persistSettings();
+}
+
+/* 录制引擎状态 */
+const R = { recording:false, stream:null, ac:null, analyser:null, recorder:null, chunks:[],
+            clock0:0, sess:null, silenceStart:null, pauseLogged:false, volSec:null, volTimer:null,
+            timer:null, pendingStart:null, asr:null, asrOK:null };
+
+function elapsed(){ return (Date.now()-R.clock0)/1000; }
+
+async function startRecording(){
+  saveSettingsFromUI();
+  const name = $('#p-name').value.trim() || ('排练 ' + new Date().toLocaleString('zh-CN',{hour12:false}));
+  let stream = null, hasVideo = true;
+  try{
+    stream = await navigator.mediaDevices.getUserMedia({ video:{width:{ideal:640},height:{ideal:480}}, audio:true });
+  }catch(e){
+    try{
+      stream = await navigator.mediaDevices.getUserMedia({ audio:true });
+      hasVideo = false;
+    }catch(e2){
+      alert('无法访问麦克风。请在浏览器地址栏的权限设置里允许麦克风后重试。');
+      return;
+    }
+  }
+  R.recording = true; R.stream = stream; R.chunks = [];
+  R.sess = { id:uid(), name, createdAt:Date.now(), limitMin:parseFloat($('#p-limit').value)||8,
+             budgets:budgetList.slice(), transcript:[], pageMarks:[], pauses:[], volume:[],
+             comments:[], hasVideo, degraded:false };
+  R.clock0 = Date.now(); R.silenceStart = null; R.volSec = {t:Math.floor(0), sum:0, n:0};
+
+  /* 视频预览 */
+  const v = $('#live-video');
+  v.srcObject = stream; v.style.display = hasVideo?'block':'none';
+  if(!hasVideo){ $('#live-note').textContent = '本次仅录音（未获得摄像头权限）。'; }
+
+  /* 音频分析 */
+  try{
+    R.ac = new (window.AudioContext||window.webkitAudioContext)();
+    const src = R.ac.createMediaStreamSource(stream);
+    R.analyser = R.ac.createAnalyser(); R.analyser.fftSize = 512;
+    src.connect(R.analyser);
+  }catch(e){ R.analyser = null; }
+
+  /* 录像 */
+  try{
+    const mime = ['video/webm;codecs=vp9,opus','video/webm','audio/webm'].find(m=>window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || '';
+    R.recorder = new MediaRecorder(stream, mime?{mimeType:mime}:undefined);
+    R.recorder.ondataavailable = e=>{ if(e.data && e.data.size) R.chunks.push(e.data); };
+    R.recorder.start(1000);
+  }catch(e){ R.recorder = null; }
+
+  /* 实时转写 */
+  startASR();
+
+  /* UI */
+  $('#setup').style.display='none'; $('#live').style.display='block';
+  $('#live-title').textContent = name + ' · 排练中';
+  $('#live-final').innerHTML=''; $('#live-interim').textContent='';
+  $('#live-pages').textContent=''; $('#live-asrnote').textContent='';
+  R.timer = setInterval(tick, 200);
+}
+function startASR(){
+  const ASR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!ASR){
+    R.sess.degraded = true; R.asrOK = false;
+    $('#live-asrnote').innerHTML = '<div class="banner warn">当前浏览器不支持实时转写（建议用 Chrome / Edge）。本次仍记录计时、音量与停顿；语速和口头禅待正式版接入服务端转写（FunASR / Whisper）后补齐。</div>';
+    return;
+  }
+  R.asrOK = true;
+  const r = new ASR();
+  r.lang='zh-CN'; r.continuous=true; r.interimResults=true;
+  r.onresult = e=>{
+    let interim = '';
+    for(let i=e.resultIndex; i<e.results.length; i++){
+      const res = e.results[i];
+      if(res.isFinal){
+        const text = (res[0].transcript||'').trim();
+        if(text){
+          const t1 = elapsed();
+          const t0 = R.pendingStart!=null ? R.pendingStart : Math.max(0, t1-3);
+          R.sess.transcript.push({ text, t0:+t0.toFixed(1), t1:+t1.toFixed(1) });
+          R.pendingStart = null;
+          renderLiveTranscript();
+        }
+      } else { interim += res[0].transcript; }
+    }
+    if(interim && R.pendingStart==null) R.pendingStart = elapsed();
+    $('#live-interim').textContent = interim;
+  };
+  r.onerror = e=>{
+    if(e.error==='not-allowed' || e.error==='service-not-allowed'){
+      R.sess.degraded = true; R.asrOK = false;
+      $('#live-asrnote').innerHTML = '<div class="banner warn">转写权限被拒绝，本次降级：仅记录计时、音量与停顿。</div>';
+    }
+  };
+  r.onend = ()=>{ if(R.recording){ try{ r.start(); }catch(_){} } };
+  try{ r.start(); }catch(_){}
+  R.asr = r;
+}
+function renderLiveTranscript(){
+  const el = $('#live-final');
+  el.innerHTML = R.sess.transcript.slice(-40).map(s=>
+    '<div class="seg"><span class="t">'+fmtT(s.t0)+'</span>'+escHtml(s.text)+'</div>').join('');
+  el.parentElement.scrollTop = el.parentElement.scrollHeight;
+}
+function currentRMS(){
+  if(!R.analyser) return null;
+  const buf = new Uint8Array(R.analyser.fftSize);
+  R.analyser.getByteTimeDomainData(buf);
+  let sum=0; for(let i=0;i<buf.length;i++){ const x=(buf[i]-128)/128; sum+=x*x; }
+  return Math.sqrt(sum/buf.length);
+}
+function tick(){
+  if(!R.recording) return;
+  const t = elapsed();
+  const total = (R.sess.limitMin||8)*60;
+  $('#chip-time').textContent = fmtT(t);
+  const marks = R.sess.pageMarks;
+  $('#chip-page').textContent = '第 ' + (marks.length+1) + ' 页';
+  const left = total - t;
+  const chipL = $('#chip-left');
+  if(left < 60){ chipL.style.display='inline-block'; chipL.className='chip '+(left<0?'bad':'warn'); chipL.textContent = left<0 ? ('已超时 '+fmtT(-left)) : ('剩 '+Math.round(left)+' 秒'); }
+  else { chipL.style.display='none'; }
+  $('#progress i').style.width = Math.min(100, t/total*100)+'%';
+  $('#progress i').style.background = left<0 ? 'var(--bad)' : (left<60?'var(--warn)':'var(--brand)');
+
+  const rms = currentRMS();
+  if(rms!=null){
+    $('#volmeter i').style.width = Math.min(100, rms*260)+'%';
+    const sec = Math.floor(t);
+    if(!R.volSec || R.volSec.t!==sec){ R.volSec = {t:sec, sum:0, n:0}; }
+    R.volSec.sum += rms; R.volSec.n++;
+    if(R.volSec.n>=4){ /* 0.2s 一次，凑够约 0.8s 就记一个样本 */
+      R.sess.volume.push({t:sec, rms:+(R.volSec.sum/R.volSec.n).toFixed(3)});
+    }
+    const th = 0.015;
+    if(rms < th){
+      if(R.silenceStart==null){ R.silenceStart = Math.max(0, t-0.4); }
+    } else {
+      if(R.silenceStart!=null){
+        const dur = t - R.silenceStart;
+        if(dur >= settings.pauseSec) R.sess.pauses.push({t0:+R.silenceStart.toFixed(1), dur:+dur.toFixed(1)});
+        R.silenceStart = null;
+      }
+    }
+  }
+  if(R.sess.pageMarks.length){
+    const last = R.sess.pageMarks[R.sess.pageMarks.length-1];
+    $('#live-pages').innerHTML = '已翻 ' + R.sess.pageMarks.length + ' 页；本页已讲 ' + fmtT(t-last) + '。';
+  }
+}
+function pageFlip(){
+  if(!R.recording) return;
+  R.sess.pageMarks.push(+elapsed().toFixed(1));
+  const n = R.sess.pageMarks.length;
+  const budget = R.sess.budgets[n-1];
+  const used = R.sess.pageMarks[n-1] - (R.sess.pageMarks[n-2]||0);
+  let tip = '';
+  if(budget){ tip = used>budget*1.3 ? '（这页讲久了，注意节奏）' : (used<budget*0.5?'（这页讲得很快）':''); }
+  $('#live-pages').innerHTML = '已翻 ' + n + ' 页' + (budget?'，第'+n+'页预算 '+budget+' 秒'+tip:'');
+}
+document.addEventListener('keydown', e=>{
+  if(e.code==='Space' && R.recording && currentView==='practice'){
+    const tag = (e.target.tagName||'').toLowerCase();
+    if(tag==='input'||tag==='textarea'||e.target.isContentEditable) return;
+    e.preventDefault(); pageFlip();
+  }
+});
+$('#btn-flip').onclick = pageFlip;
+$('#btn-start').onclick = startRecording;
+$('#btn-stop').onclick = ()=>{ if(R.recording) stopRecording(); };
+
+async function stopRecording(){
+  if(!R.recording) return;
+  R.recording = false;
+  clearInterval(R.timer);
+  const t = +elapsed().toFixed(1);
+  const sess = R.sess;
+  sess.durationSec = t;
+  if(R.silenceStart!=null){
+    const dur = t - R.silenceStart;
+    if(dur >= settings.pauseSec) sess.pauses.push({t0:+R.silenceStart.toFixed(1), dur:+dur.toFixed(1)});
+  }
+  if(R.asr){ try{ R.asr.onend=null; R.asr.stop(); }catch(_){} }
+  if(R.recorder && R.recorder.state!=='inactive'){
+    await new Promise(res=>{
+      R.recorder.onstop = res;
+      try{ R.recorder.stop(); }catch(e){ res(); }
+    });
+  }
+  if(R.stream) R.stream.getTracks().forEach(tr=>tr.stop());
+  if(R.ac){ try{ R.ac.close(); }catch(_){} }
+  const v = $('#live-video'); v.srcObject = null;
+  $('#live').style.display='none'; $('#setup').style.display='block';
+
+  /* 保存录像 */
+  if(R.chunks.length){
+    const blob = new Blob(R.chunks, {type: R.chunks[0].type||'video/webm'});
+    sess.hasRecording = true;
+    await saveVideo(sess.id, blob);
+  }
+  /* 计算指标并入库 */
+  sess.metrics = computeMetrics(sess);
+  sessions.unshift(sess);
+  persistSessions();
+  currentReportId = sess.id;
+  showView('report');
+}
+
+/* ================================================================
+   指标计算（语速窗口 / 口头禅 / 汇总）
+================================================================ */
+function fillerRegex(){
+  const list = settings.fillers.split(/[,，、\s]+/).map(w=>w.trim()).filter(Boolean);
+  if(!list.length) return null;
+  return new RegExp('('+list.map(escReg).join('|')+')','g');
+}
+function findFillers(tr){
+  const re = fillerRegex(); if(!re || !tr.length) return [];
+  const out = [];
+  for(const s of tr){
+    re.lastIndex = 0;
+    const m = s.text.match(re)||[];
+    m.forEach((w,i)=>{
+      const frac = (i+1)/(m.length+1);
+      out.push({ word:w, t:+(s.t0 + frac*(s.t1-s.t0)).toFixed(1) });
+    });
+  }
+  return out.sort((a,b)=>a.t-b.t);
+}
+function computeWindows(tr, dur){
+  const wins = []; const W=10, step=5;
+  if(!tr.length || dur<5) return wins;
+  const rates = tr.map(s=>({t0:s.t0, t1:Math.max(s.t1, s.t0+0.5), r: s.text.length/Math.max(1,(s.t1-s.t0))}));
+  for(let t=0; t+W<=dur+W*0.5; t+=step){
+    let chars = 0;
+    for(const g of rates){
+      const ov = Math.min(g.t1, t+W) - Math.max(g.t0, t);
+      if(ov>0) chars += ov*g.r;
+    }
+    wins.push({ t:+t.toFixed(1), cpm: Math.round(chars/W*60) });
+    if(t+step+W>dur+W*0.5) break;
+  }
+  return wins;
+}
+function computeMetrics(sess){
+  const tr = sess.transcript||[];
+  const dur = sess.durationSec||0;
+  const totalChars = tr.reduce((a,s)=>a+s.text.length,0);
+  const speechTime = tr.reduce((a,s)=>a+Math.max(0, s.t1-s.t0),0);
+  const avgSpeed = speechTime>3 ? Math.round(totalChars/speechTime*60) : 0;
+  const fillers = findFillers(tr);
+  const windows = computeWindows(tr, dur);
+  const pauses = (sess.pauses||[]).slice().sort((a,b)=>b.dur-a.dur);
+  return { totalChars, speechTime:+speechTime.toFixed(1), avgSpeed,
+           fillerCount:fillers.length,
+           fillersPerMin: dur>0 ? +(fillers.length/dur*60).toFixed(1) : 0,
+           pauses, windows, fillers };
+}
+
+/* ================================================================
+   报告页
+================================================================ */
+async function renderReport(){
+  const el = $('#report-body');
+  if(!sessions.length){ el.innerHTML = '<div class="card"><div class="empty">还没有排练记录。<button class="btn primary" onclick="showView(\'practice\')">去开始第一次排练</button></div></div>'; return; }
+  if(!currentReportId || !getSession(currentReportId)) currentReportId = sessions[0].id;
+  const sess = getSession(currentReportId);
+  const m = sess.metrics || (sess.metrics = computeMetrics(sess));
+  const sel = '<div class="card" style="padding:10px 14px"><div class="flexbar"><label class="muted" style="margin:0">查看：</label><select id="rp-sel" style="max-width:420px">'
+    + sessions.map(s=>'<option value="'+s.id+'"'+(s.id===sess.id?' selected':'')+'>'+escHtml(s.name)+'（'+new Date(s.createdAt).toLocaleDateString('zh-CN')+'）</option>').join('')
+    + '</select><span class="spacer"></span><button class="btn btn-mini" id="rp-re">🔁 依据修正重算</button><button class="btn btn-mini" id="rp-del">🗑 删除本次</button></div></div>';
+  el.innerHTML = sel + await reportHTML(sess);
+  $('#rp-sel').onchange = e=>{ currentReportId = e.target.value; renderReport(); };
+  $('#rp-re').onclick = ()=>{
+    sess.metrics = computeMetrics(sess); persistSessions(); renderReport();
+  };
+  $('#rp-del').onclick = async ()=>{
+    if(!confirm('删除「'+sess.name+'」及其录像？不可恢复。')) return;
+    const i = sessions.indexOf(sess); sessions.splice(i,1); persistSessions();
+    await delVideo(sess.id);
+    currentReportId = sessions[0] ? sessions[0].id : null;
+    renderReport();
+  };
+  bindReportEvents(sess);
+}
+async function reportHTML(sess){
+  const m = sess.metrics, dur = sess.durationSec||0;
+  currentDurCache = dur||1;
+  const video = sess.hasRecording ? await loadVideo(sess.id) : null;
+  const videoURL = video ? URL.createObjectURL(video) : null;
+
+  /* 顶部统计 */
+  const sp = m.avgSpeed;
+  const spCls = sp===0?'' : (sp>settings.speedMax?'bad':(sp<settings.speedMin?'warn':'ok'));
+  const overLimit = dur > (sess.limitMin||8)*60;
+  const stats =
+    '<div class="grid g4" style="margin-bottom:4px">'
+    + stat(fmtT(dur), '总时长' + (overLimit?'（已超时）':''), overLimit?'bad':'')
+    + stat(m.totalChars, '转写字数', '')
+    + stat(sp?sp+' 字/分':'—', '平均语速（参考 '+settings.speedMin+'–'+settings.speedMax+'）', spCls)
+    + stat(m.fillerCount, '口头禅 '+(dur?('( '+m.fillersPerMin+' 次/分 )'):''), m.fillersPerMin>6?'warn':'')
+    + '</div>';
+
+  /* 视频回看 */
+  const videoBlock = videoURL
+    ? '<h3>录像回看（点下方带下划线的时间可直接跳转）</h3><video class="player" id="rp-video" controls src="'+videoURL+'"></video>'
+    : '<div class="banner info">本次未保存录像（或浏览器不支持），指标仍完整。正式版录像默认仅本人可见。</div>';
+
+  /* 图表 */
+  const charts =
+    (m.windows.length ? '<h3>语速曲线（10 秒滑动窗口，绿色带为参考区间）</h3>'+svgSpeed(m.windows, dur) : '')
+    + (sess.volume && sess.volume.length ? '<h3>音量波动（每秒平均能量，仅相对值）</h3>'+svgVolume(sess.volume, dur) : '')
+    + '<h3>逐页用时 vs 预算</h3>' + pageUsageHTML(sess)
+    + '<h3>停顿（≥ '+settings.pauseSec+' 秒的静音）</h3>' + pauseHTML(sess)
+    + '<h3>口头禅明细</h3>' + fillerHTML(sess);
+
+  /* 建议区 */
+  const tips = buildTips(sess, m);
+
+  return '<div class="card"><div class="flexbar"><h1 style="margin:0">'+escHtml(sess.name)+'</h1>'
+    + '<span class="muted">'+new Date(sess.createdAt).toLocaleString('zh-CN',{hour12:false})+'</span></div>'
+    + (sess.degraded?'<div class="banner warn">本次为降级模式：浏览器未能实时转写，语速与口头禅缺失，计时 / 停顿 / 音量 / 逐页用时有效。</div>':'')
+    + stats
+    + '<div class="tagline">'+markersOnLine(sess, true)+'</div>'
+    + '<div class="muted" style="margin-top:24px">▲ 时间轴：红=口头禅，橙=长停顿，蓝=导师批注（可到「导师批注」页添加）</div>'
+    + '</div>'
+    + '<div class="card">'+videoBlock+charts+'</div>'
+    + '<div class="card"><h2>改法建议（规则生成，供参考）</h2><ul class="tight">'+tips.map(t=>'<li>'+t+'</li>').join('')+'</ul>'
+    + '<p class="muted">正式版：导师（往届获资团队）会在报告上按时间点逐条批注，判断哪些是致命问题并给出改法。</p></div>'
+    + '<div class="card"><h2>转写全文（可点文字修正，然后点顶部「依据修正重算」）</h2><div id="rp-tr">'
+    + (sess.transcript.length ? sess.transcript.map((s,i)=>'<div class="seg" contenteditable="true" data-seg="'+i+'"><span class="t">'+fmtT(s.t0)+'</span>'+escHtml(s.text)+'</div>').join('') : '<div class="empty">无转写内容</div>')
+    + '</div></div>';
+}
+function stat(v, label, cls){ return '<div class="stat '+(cls||'')+'"><b>'+v+'</b><span>'+label+'</span></div>'; }
+
+function svgSpeed(wins, dur){
+  const W=860, H=190, pl=48, pr=10, pt=14, pb=26;
+  const ymax = Math.max(360, ...wins.map(w=>w.cpm))*1.06;
+  const X = t=> pl + (t/Math.max(dur,1))*(W-pl-pr);
+  const Y = v=> H-pb - (v/ymax)*(H-pt-pb);
+  let g='';
+  for(let v=0; v<=ymax; v+=100){ g += '<line x1="'+pl+'" y1="'+Y(v)+'" x2="'+(W-pr)+'" y2="'+Y(v)+'" stroke="#eceff3"/><text x="'+(pl-6)+'" y="'+(Y(v)+4)+'" text-anchor="end" font-size="10" fill="#9aa2af">'+v+'</text>'; }
+  let xt='';
+  const step = Math.max(30, Math.ceil(dur/14/30)*30);
+  for(let t=0; t<=dur; t+=step){ xt += '<text x="'+X(t)+'" y="'+(H-8)+'" text-anchor="middle" font-size="10" fill="#9aa2af">'+fmtT(t)+'</text>'; }
+  const band = '<rect x="'+pl+'" y="'+Y(settings.speedMax)+'" width="'+(W-pl-pr)+'" height="'+Math.max(2, Y(settings.speedMin)-Y(settings.speedMax))+'" fill="#e6f7f0" stroke="#bfe8d8"/>';
+  const line = '<polyline fill="none" stroke="#3b5bfd" stroke-width="2" points="'+wins.map(w=>X(w.t+5).toFixed(1)+','+Y(w.cpm).toFixed(1)).join(' ')+'"/>';
+  const dots = wins.filter(w=>w.cpm>settings.speedMax || (w.cpm>0 && w.cpm<settings.speedMin)).map(w=>
+    '<circle cx="'+X(w.t+5).toFixed(1)+'" cy="'+Y(w.cpm).toFixed(1)+'" r="3" fill="'+(w.cpm>settings.speedMax?'#dc2626':'#d97706')+'" data-seek="'+w.t+'" style="cursor:pointer"><title>'+fmtT(w.t)+'–'+fmtT(w.t+10)+' · '+w.cpm+' 字/分</title></circle>').join('');
+  return '<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img">'+g+band+xt+line+dots+'</svg>';
+}
+function svgVolume(vol, dur){
+  const W=860, H=90, pl=48, pr=10, pt=8, pb=18;
+  const X = t=> pl + (t/Math.max(dur,1))*(W-pl-pr);
+  let bars='', axis='';
+  const step = Math.max(30, Math.ceil(dur/14/30)*30);
+  for(let t=0;t<=dur;t+=step){ axis += '<text x="'+X(t)+'" y="'+(H-4)+'" text-anchor="middle" font-size="10" fill="#9aa2af">'+fmtT(t)+'</text>'; }
+  const maxr = Math.max(0.05, ...vol.map(v=>v.rms));
+  vol.forEach(v=>{
+    const h = Math.max(1, v.rms/maxr*(H-pt-pb));
+    bars += '<rect x="'+(X(v.t)-1.5).toFixed(1)+'" y="'+(H-pb-h).toFixed(1)+'" width="3" height="'+h.toFixed(1)+'" fill="'+(v.rms<0.015?'#f3b6b6':'#74a8f7')+'" data-seek="'+v.t+'" style="cursor:pointer"/>';
+  });
+  return '<svg class="chart" viewBox="0 0 '+W+' '+H+'">'+bars+axis+'<text x="'+(pl-6)+'" y="'+(pt+6)+'" text-anchor="end" font-size="10" fill="#9aa2af">响</text></svg>';
+}
+function pageUsageHTML(sess){
+  const marks = [0].concat(sess.pageMarks||[], [sess.durationSec||0]);
+  const rows=[];
+  for(let i=0;i<marks.length-1;i++){
+    const used = marks[i+1]-marks[i];
+    const budget = (sess.budgets||[])[i] || null;
+    const diff = budget ? used-budget : null;
+    const cls = diff==null ? '' : (diff>budget*0.3 ? 'bad' : (diff < -budget*0.3 ? 'warn':'ok'));
+    const maxBar = Math.max(...(sess.budgets||[60]), ...marks.slice(1).map((x,j)=>x-(marks[j]||0)) || [60]);
+    const wPct = Math.min(100, used/Math.max(used,budget||0,1)*100);
+    rows.push('<tr><td>第 '+(i+1)+' 页</td><td>'+fmtT(marks[i])+' – '+fmtT(marks[i+1])+'</td>'
+      +'<td><div style="background:#eef0f4;border-radius:6px;height:14px;min-width:120px"><i style="display:block;height:14px;border-radius:6px;width:'+wPct+'%;background:'+(cls==='bad'?'var(--bad)':(cls==='warn'?'#f4c37a':'#8fc9f2'))+'"></i></div></td>'
+      +'<td><b>'+fmtT(used)+'</b>'+(budget?' / 预算 '+fmtT(budget):' / 未设预算')+'</td>'
+      +'<td>'+(diff==null?'—':(diff>0?'+':'−')+fmtT(Math.abs(diff)))+'</td>'
+      +'<td>'+(diff==null?'<span class="badge">超出预设页数</span>':(diff>0?'<span class="badge '+(cls==='bad'?'bad':'warn')+'">超出</span>':'<span class="badge ok">节余</span>'))+'</td></tr>');
+  }
+  if(rows.length<=1 && !sess.pageMarks.length){
+    return '<div class="banner warn">本次排练没有按空格键标记翻页，逐页用时无法分析。下次排练时每讲完一页按一次空格。</div>';
+  }
+  return '<table><thead><tr><th>页</th><th>时间段</th><th>用时</th><th>用时 / 预算</th><th>差值</th><th>状态</th></tr></thead><tbody>'+rows.join('')+'</tbody></table>';
+}
+function pauseHTML(sess){
+  const ps = (sess.metrics.pauses||[]);
+  if(!ps.length) return '<p class="muted">没有发现超过 '+settings.pauseSec+' 秒的停顿。</p>';
+  return '<table><thead><tr><th>出现时间</th><th>时长</th><th>提示</th></tr></thead><tbody>'
+    + ps.slice(0,30).map(p=>'<tr><td><span class="clickseek" data-seek="'+p.t0+'">'+fmtT(p.t0)+'</span></td><td>'+p.dur.toFixed(1)+' 秒</td><td>'+(p.dur>=4?'疑似忘词或思路中断，回看该片段':'思考停顿，可接受')+'</td></tr>').join('')
+    + '</tbody></table><p class="muted">共 ' + ps.length + ' 次。</p>';
+}
+function fillerHTML(sess){
+  const fs = sess.metrics.fillers||[];
+  if(!fs.length) return sess.degraded ? '<p class="muted">降级模式无转写，口头禅未统计。</p>' : '<p class="muted">没有命中词表里的口头禅。</p>';
+  const byWord = {};
+  fs.forEach(f=>{ (byWord[f.word]=byWord[f.word]||[]).push(f); });
+  const re = fillerRegex();
+  const detail = fs.slice(0,40).map(f=>'<span class="clickseek" data-seek="'+f.t+'">'+fmtT(f.t)+' “'+escHtml(f.word)+'”</span>  ').join('');
+  return Object.keys(byWord).sort((a,b)=>byWord[b].length-byWord[a].length).map(w=>
+      '<span class="badge bad">“'+escHtml(w)+'” × '+byWord[w].length+'</span>').join('')
+    + '<div style="margin-top:8px" class="muted">出现时间点（点击跳转）：</div><div style="font-size:13px">'+detail+(fs.length>40?'…':'')+'</div>';
+}
+function markersOnLine(sess, withComments){
+  const m = sess.metrics||{};
+  let out = '';
+  (m.fillers||[]).slice(0,80).forEach(f=>{ out += pin(f.t, 'var(--bad)'); });
+  (sess.pauses||[]).forEach(p=>{ out += pin(p.t0, 'var(--warn)'); });
+  if(withComments) (sess.comments||[]).forEach(c=>{ out += pin(c.t, 'var(--brand)'); });
+  return out;
+}
+function pin(t, color){
+  const p = Math.min(99.2, t/Math.max(currentDurCache||1,1)*100);
+  return '<i style="left:'+p+'%;background:'+color+'" data-seek="'+t+'" title="'+fmtT(t)+'"></i>';
+}
+let currentDurCache = 0;
+function buildTips(sess, m){
+  const tips = [];
+  const dur = sess.durationSec||0, total=(sess.limitMin||8)*60;
+  if(dur>total) tips.push('整场超时 '+fmtT(dur-total)+'。按赛制限时，优先压缩第 '+overPages(sess).join('、')+' 页的内容。');
+  else if(dur<total*0.7) tips.push('整场只用了限时的一部分（'+fmtT(dur)+' / '+fmtT(total)+'），还有空间把关键页讲透。');
+  else tips.push('整场时间控制合格（'+fmtT(dur)+' / '+fmtT(total)+'）。');
+  if(m.avgSpeed>settings.speedMax) tips.push('平均语速 '+m.avgSpeed+' 字/分，超出 '+settings.speedMax+' 的上限：重点段放慢，数字和结论处停半拍。');
+  else if(m.avgSpeed && m.avgSpeed<settings.speedMin) tips.push('平均语速 '+m.avgSpeed+' 字/分，低于 '+settings.speedMin+'：检查是否有念稿拖沓的段落。');
+  else if(m.avgSpeed) tips.push('平均语速 '+m.avgSpeed+' 字/分，在参考区间内。');
+  if(m.fillersPerMin>6){
+    const top = topFillers(m.fillers,3);
+    tips.push('口头禅 '+m.fillersPerMin+' 次/分，偏多：最高频的是 '+top+'，练的时候有意识停顿代替。');
+  } else if(m.fillerCount) tips.push('口头禅 '+m.fillerCount+' 次（'+m.fillersPerMin+' 次/分），整体可控。');
+  const longP = (m.pauses||[]).filter(p=>p.dur>=4).length;
+  if(longP) tips.push('有 '+longP+' 次 ≥4 秒的停顿，回看对应片段，判断是忘词还是思考，忘词处把过渡句写进讲稿。');
+  if((sess.pauses||[]).length===0 && dur>60) tips.push('几乎没有停顿：注意留出重点之间的呼吸间隔，评委需要反应时间。');
+  tips.push('视觉分析（低头念稿、眼神游离）按方案排第三步之后上线，当前报告不含。');
+  return tips;
+}
+function overPages(sess){
+  const marks=[0].concat(sess.pageMarks||[],[sess.durationSec||0]);
+  const out=[];
+  for(let i=0;i<marks.length-1;i++){
+    const b=(sess.budgets||[])[i];
+    if(b && marks[i+1]-marks[i] > b*1.3) out.push(i+1);
+  }
+  return out.length?out:[1];
+}
+function topFillers(fs, n){
+  const c={}; fs.forEach(f=>c[f.word]=(c[f.word]||0)+1);
+  return Object.keys(c).sort((a,b)=>c[b]-c[a]).slice(0,n).map(w=>'“'+w+'”('+c[w]+')').join('、');
+}
+function bindReportEvents(sess){
+  const trBox = $('#rp-tr');
+  if(trBox){
+    trBox.querySelectorAll('.seg').forEach(div=>{
+      div.addEventListener('blur', ()=>{
+        const i = +div.dataset.seg;
+        const t = div.textContent.replace(/^\d+:\d+\s*/,'').trim();
+        if(sess.transcript[i]) sess.transcript[i].text = t;
+        persistSessions();
+      });
+    });
+  }
+  const v = $('#rp-video');
+  $('#report-body').onclick = e=>{
+    const s = e.target.closest('[data-seek]');
+    if(s && v){ v.currentTime = Math.max(0, +s.dataset.seek); v.play().catch(()=>{}); }
+  };
+}
+
+/* ================================================================
+   历史对比
+================================================================ */
+function renderCompare(){
+  const el = $('#compare-body');
+  if(sessions.length<1){ el.innerHTML='<div class="card"><div class="empty">还没有排练记录。</div></div>'; return; }
+  const list = sessions.slice(0,12).map(s=>
+    '<label style="display:block;padding:4px 0"><input type="checkbox" data-cmp="'+s.id+'"'+(s.id===sessions[0].id?' checked':'')+(s.id===(sessions[1]||{}).id?' checked':'')+'> '+escHtml(s.name)+'（'+new Date(s.createdAt).toLocaleDateString('zh-CN')+'）</label>').join('');
+  el.innerHTML = '<div class="card"><h2>选择要对比的排练</h2>'+list
+    +'<button class="btn primary" id="cmp-go" style="margin-top:10px">生成对比</button></div><div id="cmp-out"></div>';
+  $('#cmp-go').onclick = ()=>{
+    const ids = $$('#compare-body input[data-cmp]').filter(i=>i.checked).map(i=>i.dataset.cmp);
+    const sel = ids.map(getSession).filter(Boolean);
+    const out = $('#cmp-out');
+    if(sel.length<2){ out.innerHTML='<div class="card"><div class="empty">至少勾选两次排练。</div></div>'; return; }
+    const ms = sel.map(s=>s.metrics||computeMetrics(s));
+    const rows = [
+      ['时长', s=>fmtT(s.durationSec||0), s=>s.durationSec||0, 's'],
+      ['平均语速（字/分）', m=>m.avgSpeed||0, m=>m.avgSpeed||0, ''],
+      ['口头禅（次/分）', (m,s)=>m.fillersPerMin||0, m=>m.fillersPerMin||0, ''],
+      ['长停顿（次）', m=>(m.pauses||[]).length, m=>(m.pauses||[]).length, ''],
+      ['超时（秒）', s=>Math.max(0,Math.round((s.durationSec||0)-(s.limitMin||8)*60)), s=>Math.max(0,Math.round((s.durationSec||0)-(s.limitMin||8)*60)), 's']
+    ];
+    const maxes = rows.map(r=>Math.max(...sel.map((s,i)=>r[2](ms[i], s))));
+    let html = '<div class="card"><h2>'+sel.length+' 次排练对比</h2><table><thead><tr><th>指标</th>'+sel.map(s=>'<th>'+escHtml(s.name)+'</th>').join('')+'</tr></thead><tbody>';
+    rows.forEach((r,ri)=>{
+      html += '<tr><td>'+r[0]+'</td>'+sel.map((s,i)=>{
+        const val = r[2](ms[i], s);
+        const pct = maxes[ri]>0 ? Math.min(100, val/maxes[ri]*100) : 0;
+        const good = (ri===1||ri===0) ? (val>0?'':'') : '';
+        return '<td><div style="display:flex;align-items:center;gap:8px"><div style="flex:1;background:#eef0f4;border-radius:6px;height:12px"><i style="display:block;height:12px;border-radius:6px;width:'+pct+'%;background:#8fb4ff"></i></div><b>'+r[1](ms[i], s)+'</b></div></td>';
+      }).join('')+'</tr>';
+    });
+    html += '</tbody></table>';
+    const first = ms[ms.length-1], last = ms[0];
+    if(sel.length>=2 && first && last){
+      const dSpeed = (last.avgSpeed||0)-(first.avgSpeed||0);
+      const dFill = (last.fillersPerMin||0)-(first.fillersPerMin||0);
+      html += '<p class="muted" style="margin-top:10px">最早一次 → 最近一次：语速 '+(dSpeed>=0?'+':'')+dSpeed+' 字/分，口头禅 '+(dFill>=0?'+':'')+dFill+' 次/分。练了几轮有没有进步，看这里。</p>';
+    }
+    html += '</div>';
+    out.innerHTML = html;
+  };
+}
+
+/* ================================================================
+   导师批注（演示版：本机添加批注，界面即正式版导师工作台）
+================================================================ */
+function renderMentor(){
+  const el = $('#mentor-body');
+  if(!sessions.length){ el.innerHTML='<div class="card"><div class="empty">先完成一次排练，才能在报告上批注。</div></div>'; return; }
+  if(!currentReportId || !getSession(currentReportId)) currentReportId = sessions[0].id;
+  const sess = getSession(currentReportId);
+  const m = sess.metrics || (sess.metrics=computeMetrics(sess));
+  el.innerHTML =
+    '<div class="banner info">这是「导师协作」模块的演示界面：正式版里，往届获资团队按项目领域匹配后，在学生的排练报告时间轴上逐条批注；这里用你自己的账号添加，数据结构与正式版一致。</div>'
+    + '<div class="card"><div class="flexbar"><label class="muted" style="margin:0">会话：</label><select id="mt-sel" style="max-width:420px">'
+    + sessions.map(s=>'<option value="'+s.id+'"'+(s.id===sess.id?' selected':'')+'>'+escHtml(s.name)+'</option>').join('')+'</select></div>'
+    + '<div class="timeline" id="mt-line">'+markersOnLine(sess,true)+'</div>'
+    + '<video class="player" id="mt-video" controls></video>'
+    + '<div class="row" style="margin-top:12px;align-items:end">'
+    + '<div style="flex:0 0 120px"><label class="fld">时间（秒）</label><input type="number" id="mt-t" step="0.5" min="0" value="0"></div>'
+    + '<div style="flex:3"><label class="fld">批注内容（指出问题 + 给出改法）</label><input type="text" id="mt-text" placeholder="例如：这里语速突然加快，且低头看稿；建议把这页的过渡句背熟"></div>'
+    + '<div style="flex:0 0 auto"><button class="btn primary" id="mt-add">添加批注</button></div></div></div>'
+    + '<div class="card"><h2>批注列表</h2><div id="mt-list"></div></div>';
+  const videoEl = $('#mt-video');
+  (async()=>{
+    const blob = await loadVideo(sess.id);
+    if(blob) videoEl.src = URL.createObjectURL(blob);
+  })();
+  videoEl.addEventListener('timeupdate', ()=>{ $('#mt-t').value = Math.round(videoEl.currentTime*10)/10; });
+  $('#mt-sel').onchange = e=>{ currentReportId = e.target.value; renderMentor(); };
+  $('#mt-add').onclick = ()=>{
+    const t = Math.max(0, parseFloat($('#mt-t').value)||0);
+    const text = $('#mt-text').value.trim();
+    if(!text){ alert('批注内容不能为空。'); return; }
+    sess.comments = sess.comments||[];
+    sess.comments.push({ t, text, author:'导师（演示）', at:Date.now() });
+    sess.comments.sort((a,b)=>a.t-b.t);
+    persistSessions();
+    $('#mt-text').value='';
+    renderMentor();
+  };
+  const line = $('#mt-line');
+  line.onclick = e=>{
+    if(e.target.dataset.seek!=null){ videoEl.currentTime = +e.target.dataset.seek; videoEl.play().catch(()=>{}); }
+    else { const r=line.getBoundingClientRect(); videoEl.currentTime = Math.max(0,(e.clientX-r.left)/r.width*(sess.durationSec||0)); }
+  };
+  currentDurCache = sess.durationSec||1;
+  $('#mt-list').innerHTML = (sess.comments&&sess.comments.length) ? sess.comments.map((c,i)=>
+    '<div class="kv"><span><b class="clickseek" data-mseek="'+c.t+'">'+fmtT(c.t)+'</b> '+escHtml(c.text)+'<br><span class="muted">'+escHtml(c.author||'')+' · <a href="javascript:void 0" data-mdel="'+i+'" style="color:var(--ink2)">删除</a></span></span></div>').join('')
+    : '<div class="empty">还没有批注。播放录像到某个时刻，写一条试试。</div>';
+  $('#mt-list').addEventListener('click', e=>{
+    const d = e.target.closest('[data-mdel]');
+    if(d){ sess.comments.splice(+d.dataset.mdel,1); persistSessions(); renderMentor(); return; }
+    const s = e.target.closest('[data-mseek]');
+    if(s){ videoEl.currentTime = +s.dataset.mseek; videoEl.play().catch(()=>{}); }
+  });
+}
+
+/* ================================================================
+   追问题库（演示数据 + 静态追问演练）
+================================================================ */
+const BANK = [
+  { q:'你们的数据是怎么来的？样本量多少？', chain:['样本是怎么选的，有没有选择偏差？','这个样本量能支撑你刚才说的转化率结论吗？','如果评委现场质疑数据造假，你怎么回应？'],
+    points:['说清采集渠道与时间范围；','区分样本量与有效样本；','主动给出置信区间或误差范围，展示严谨性。'],
+    src:'示例题 · 某往届获资导师（消费赛道）', tags:['互联网+','消费','成长期'] },
+  { q:'这个项目的技术壁垒是什么？别人抄你怎么办？', chain:['壁垒是专利、数据还是速度？','如果大厂下个月上线同款功能呢？','你的核心用户会因为没有壁垒就流失吗？'],
+    points:['不要把功能当壁垒；','讲清网络效应 / 数据积累 / 供应链的具体体现；','给出一年的领先期怎么维持。'],
+    src:'示例题 · 某往届获资导师（硬科技赛道）', tags:['挑战杯','硬科技','种子期'] },
+  { q:'你们的商业模式跑通了吗？收入多少？', chain:['毛利率多少，怎么算的？','获客成本多少，多久回本？','现在不赚钱，什么时候能赚钱？'],
+    points:['有小收入就报具体数字；','没有就讲单位经济模型（Unit Economics）；','区分验证过的事实与假设。'],
+    src:'示例题 · 某往届获资导师（企业服务）', tags:['互联网+','企业服务','天使轮'] },
+  { q:'团队里谁是全职的？核心成员会不会毕业就散？', chain:['技术负责人毕业后的去向？','股权是怎么分的，有没有代持？','如果明年只剩你一个人，项目还转得动吗？'],
+    points:['如实说明全职/兼职情况；','展示股权与退出机制的约定；','给出关键岗位的补位方案。'],
+    src:'示例题 · 某往届获资导师（大赛评委）', tags:['互联网+','通用','种子期'] },
+  { q:'为什么是你们来做这件事？', chain:['这个赛道里已经有谁在做？','你们比他们强在哪一项具体能力？','这个能力和这个需求的匹配度在哪里？'],
+    points:['一句话讲清团队与问题的独特连接；','对比竞品要具体到功能/渠道/成本；','避免只讲情怀。'],
+    src:'示例题 · 某往届获资导师（消费赛道）', tags:['互联网+','通用','通用'] },
+  { q:'你们拿这笔钱准备怎么花？', chain:['最大一笔花在哪？','这笔钱能撑多久？','如果六个月后没达到里程碑，怎么办？'],
+    points:['按人力/研发/市场给出比例；','讲清资金跑道（Runway）月数；','给下一轮的里程碑条件。'],
+    src:'示例题 · 某往届获资导师（投资机构）', tags:['挑战杯','通用','天使轮'] },
+  { q:'用户为什么用你们，而不是用现在的替代方案？', chain:['现在的替代方案具体是什么？','用户切换成本高吗？','留存数据怎么样，复购吗？'],
+    points:['定义清楚“不用你们时用户怎么办”；','用留存/复购数据说话，没有就承认还在验证；','讲一个真实用户的切换故事。'],
+    src:'示例题 · 某往届获资导师（消费赛道）', tags:['互联网+','消费','成长期'] },
+  { q:'你们的市场规模到底怎么算的？', chain:['TAM/SAM/SOM 分别是多少？','为什么你们能拿到其中这一份？','三年后你们在这个市场里排第几？'],
+    points:['自上而下和自下而上各算一遍；','SOM 要和当前资源匹配；','给可达成的三年目标而不是口号。'],
+    src:'示例题 · 某往届获资导师（投资机构）', tags:['挑战杯','通用','通用'] }
+];
+function renderBank(){
+  const el = $('#bank-body');
+  const tracks = ['全部',...new Set(BANK.flatMap(q=>q.tags[0]))];
+  el.innerHTML =
+    '<div class="banner info">题库由往届获资导师以文字问答贡献，字段含问题、追问链、回答要点、来源与赛道标签。正式版将按标签检索真实题目，再由大模型沿你的回答连续追问三到四层（生成内容显式标记）；当前为静态演示。</div>'
+    + '<div class="card"><div class="flexbar"><h2 style="margin:0">真实追问题库（示例数据）</h2>'
+    + '<select id="bk-filter" style="max-width:200px">'+tracks.map(t=>'<option>'+t+'</option>').join('')+'</select></div>'
+    + '<div id="bk-list"></div></div>'
+    + '<div class="card" id="bk-drill" style="display:none"><h2>模拟追问演练</h2><div id="bk-drill-body"></div></div>';
+  const list = ()=>BANK.map((q,qi)=>{
+    if($('#bk-filter').value!=='全部' && q.tags[0]!==$('#bk-filter').value) return '';
+    return '<div class="qcard"><b>Q'+(qi+1)+' · '+escHtml(q.q)+'</b>'
+      +'<div class="src">'+escHtml(q.src)+'</div>'
+      +q.tags.map(t=>'<span class="badge brand">'+t+'</span>').join('')
+      +'<div style="margin-top:6px"><button class="btn btn-mini" data-drill="'+qi+'">选这道题演练</button>'
+      +' <button class="btn btn-mini" data-peek="'+qi+'">查看追问链与要点</button></div>'
+      +'<div class="peek" data-peekbox="'+qi+'" style="display:none;margin-top:8px"><ol class="chain">'+q.chain.map(c=>'<li>'+escHtml(c)+'</li>').join('')+'</ol>'
+      +'<div class="muted">回答要点：'+q.points.map(p=>escHtml(p)).join(' ')+'</div></div></div>';
+  }).join('');
+  const renderList = ()=>{ $('#bk-list').innerHTML = list(); bindBank(); };
+  $('#bk-filter').onchange = renderList;
+  renderList();
+
+  let drill = { qi:-1, step:0, answered:false };
+  function bindBank(){
+    $('#bk-list').querySelectorAll('[data-drill]').forEach(b=>b.onclick=()=>{
+      drill = { qi:+b.dataset.drill, step:0, answered:false };
+      $('#bk-drill').style.display='block';
+      renderDrill();
+      $('#bk-drill').scrollIntoView({behavior:'smooth'});
+    });
+    $('#bk-list').querySelectorAll('[data-peek]').forEach(b=>b.onclick=()=>{
+      const box = $('#bk-list').querySelector('[data-peekbox="'+b.dataset.peek+'"]');
+      box.style.display = box.style.display==='none'?'block':'none';
+    });
+  }
+  function renderDrill(){
+    const q = BANK[drill.qi];
+    const body = $('#bk-drill-body');
+    if(!q){ body.innerHTML=''; return; }
+    let html = '<div class="qcard"><b>'+escHtml(q.q)+'</b><div class="src">先写下你的回答，再逐层展开追问。</div></div>';
+    if(!drill.answered){
+      html += '<textarea id="bk-ans" rows="4" placeholder="写下你的回答（练口头表达，也练文字组织）……"></textarea>'
+        + '<div style="margin-top:8px"><button class="btn primary" id="bk-submit">提交回答，开始被追问</button></div>';
+    } else {
+      html += '<div class="qcard" style="background:#fafbfc"><b>你的回答</b><p>'+escHtml(drill.ans||'（空）')+'</p></div>';
+      html += '<ol class="chain" style="padding-left:20px">'
+        + q.chain.slice(0, drill.step).map((c,i)=>'<li><b>追问 '+(i+1)+'：</b>'+escHtml(c)+'</li>').join('') + '</ol>';
+      if(drill.step < q.chain.length){
+        html += '<button class="btn primary" id="bk-next" style="margin-top:6px">▶ '+(drill.step===0?'评委开始追问':'继续追问（第 '+(drill.step+1)+' 层）')+'</button>';
+      } else {
+        html += '<div class="banner ok" style="background:var(--ok-bg);color:var(--ok)">追问结束。对照回答要点自评：</div><ul class="tight">'+q.points.map(p=>'<li>'+escHtml(p)+'</li>').join('')+'</ul>'
+          + '<button class="btn" id="bk-again">换一道题</button>';
+      }
+      html += '<p class="muted" style="margin-top:6px">演示说明：追问链来自题库静态内容；正式版将针对你上面写的回答由大模型动态生成连续追问，并标注来源题目编号。</p>';
+    }
+    body.innerHTML = html;
+    const sub = $('#bk-submit');
+    if(sub) sub.onclick = ()=>{ drill.ans = $('#bk-ans').value; drill.answered = true; renderDrill(); };
+    const nx = $('#bk-next');
+    if(nx) nx.onclick = ()=>{ drill.step++; renderDrill(); };
+    const ag = $('#bk-again');
+    if(ag) ag.onclick = ()=>{ $('#bk-drill').style.display='none'; drill={qi:-1,step:0,answered:false}; };
+  }
+}
+
+/* ================================================================
+   问卷反馈（占位）
+================================================================ */
+function renderSurvey(){
+  $('#survey-body').innerHTML =
+    '<div class="card"><h2>试用反馈工具（方案第三步，占位）</h2>'
+    + '<p>目标：赛前拿到可插入 PPT 的验证数据，评委追问数据来源时答得上。</p>'
+    + '<ul class="tight"><li>问卷访谈模板：按赛道预置问题（使用频次、付费意愿、替代方案）。</li>'
+    + '<li>数据图表：回收后一键生成可插入 PPT 的图表与应答要点。</li>'
+    + '<li>预期问答：把回收数据转成“评委可能怎么追问 + 怎么答”。</li></ul>'
+    + '<div class="banner info">当前原型不含此模块；前两步（语音分析、导师协作流程）验证通过后开发，依赖前两步已验证的流程。</div></div>';
+}
+
+/* ---------- 初始化 ---------- */
+syncSetupUI();
+renderDash();
+</script>
+</body>
+</html>
