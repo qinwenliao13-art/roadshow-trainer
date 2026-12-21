@@ -107,6 +107,17 @@ video.player{width:100%;border-radius:10px;background:#000;max-height:420px}
 footer{max-width:1080px;margin:0 auto;padding:0 20px 40px;color:var(--ink2);font-size:12px}
 .flexbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .spacer{flex:1}
+fieldset.q{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:10px 0}
+fieldset.q legend{font-weight:600;padding:0 4px}
+fieldset.q .hint{font-weight:400;color:var(--ink2);font-size:12px;margin-left:8px}
+label.opt{display:block;padding:4px 0;cursor:pointer}
+label.opt input{width:auto;margin-right:8px}
+.scales{display:flex;gap:12px;flex-wrap:wrap}
+label.sc{display:flex;flex-direction:column;align-items:center;font-size:12px;color:var(--ink2);cursor:pointer}
+label.sc input{width:auto;margin-bottom:2px}
+.edrow{display:grid;grid-template-columns:96px 1fr 1.3fr 36px;gap:8px;margin:8px 0;align-items:start}
+.edrow .muted{margin-top:6px}
+@media(max-width:800px){.edrow{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -120,7 +131,7 @@ footer{max-width:1080px;margin:0 auto;padding:0 20px 40px;color:var(--ink2);font
     <button data-view="compare">历史对比</button>
     <button data-view="mentor">导师批注</button>
     <button data-view="bank">追问题库</button>
-    <button data-view="survey">问卷反馈</button>
+    <button data-view="survey">试用反馈</button>
   </nav>
 </header>
 
@@ -215,6 +226,7 @@ let settings = Object.assign(
 let currentReportId = null;
 let currentView = 'dash';
 let bankLog = LS.get('rc_bank_log', {});
+let surveys = LS.get('rc_surveys', []);
 
 function persistSessions(){ LS.set('rc_sessions', sessions); }
 function persistSettings(){ LS.set('rc_settings', settings); }
@@ -279,7 +291,7 @@ function renderDash(){
   const modules = [
     ['表现分析仪','录制 · 转写 · 语速 · 口头禅 · 停顿 · 音量 · 翻页计时 · 单次报告','本原型已可用（浏览器本地完成）','ok'],
     ['导师协作','领域匹配 · 时间轴批注 · 真实题库与模拟追问 · 视频连线','批注界面与题库为演示版，导师侧后接','warn'],
-    ['试用反馈','问卷访谈模板 · 数据图表 · 预期问答','占位，对应方案第三步',''],
+    ['试用反馈','问卷模板 · 收集答卷 · 数据图表 · 评委预期问答','本原型已可用（浏览器本地完成）','ok'],
     ['案例库','匿名案例沉淀，越用越准','占位，随使用积累','']
   ];
   const recent = sessions.slice(0,6).map(s=>{
@@ -300,7 +312,7 @@ function renderDash(){
   +'</div>';
   $('#dash-go').onclick = ()=>showView('practice');
   $('#dash-backup').onclick = ()=>{
-    const data = { app:'pitchmate', version:1, exportedAt:Date.now(), sessions, settings, bankLog };
+    const data = { app:'pitchmate', version:1, exportedAt:Date.now(), sessions, settings, bankLog, surveys };
     downloadBlob(new Blob([JSON.stringify(data)], {type:'application/json'}), 'pitchmate-backup-'+new Date().toISOString().slice(0,10)+'.json');
   };
   $('#dash-import').onclick = ()=>$('#dash-file').click();
@@ -320,6 +332,10 @@ function renderDash(){
         sessions.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
         if(d.settings){ settings = Object.assign(settings, d.settings); persistSettings(); }
         if(d.bankLog){ bankLog = Object.assign(bankLog, d.bankLog); LS.set('rc_bank_log', bankLog); }
+        if(Array.isArray(d.surveys)){
+          d.surveys.forEach(sv=>{ const i = surveys.findIndex(x=>x.id===sv.id); if(i>=0) surveys[i]=sv; else surveys.push(sv); });
+          LS.set('rc_surveys', surveys);
+        }
         persistSessions();
         alert('导入完成：新增 '+added+' 次排练，更新 '+updated+' 次。');
         renderDash();
@@ -1047,7 +1063,55 @@ const BANK = [
     src:'往届获资导师 · 企业服务赛道', tags:['互联网+','企业服务','天使轮'] },
   { q:'这个领域需要牌照吗？你们拿到了吗？', chain:['没有牌照现在怎么做业务？','牌照审批的条件你们差哪几条？','拿到牌照前怎么控制合规风险？'],
     points:['如实说明资质现状；','给出拿证时间表与前置条件；','先做不依赖牌照的环节验证模式。'],
-    src:'往届获资导师 · 大赛评委', tags:['三创赛','通用','通用'] }
+    src:'往届获资导师 · 大赛评委', tags:['三创赛','通用','通用'] },
+  { q:'你们说的碳减排量是怎么算的？有第三方核证吗？', chain:['核算边界包含哪些环节？','减排量能卖成碳汇吗，价格多少？','没有补贴的话项目还赚钱吗？'],
+    points:['讲清核算方法与边界；','有核证就拿出证明，没有就说明计划；','把补贴和经营收入分开算。'],
+    src:'往届获资导师 · 环保赛道', tags:['创青春','环保','成长期'] },
+  { q:'游客为什么来你们这里，而不是隔壁？淡季怎么办？', chain:['客流数据从哪里来？','淡旺季收入差多少？','和景区、政府的合作是排他的吗？'],
+    points:['用一个真实客流数字开场；','给出淡季的运营方案；','合作凭证比口头协议有力。'],
+    src:'往届获资导师 · 文旅赛道', tags:['三创赛','文旅','种子期'] },
+  { q:'你们的食材和产品怎么做溯源？出了食品安全问题谁负责？', chain:['供应链哪些环节由你们自己控制？','有没有第三方检测报告？','召回机制是什么？'],
+    points:['列出可控环节和凭证；','主动说检测频率；','讲清保险和召回预案。'],
+    src:'往届获资导师 · 食品农业赛道', tags:['互联网+','食品农业','成长期'] },
+  { q:'老人不会用智能手机怎么办？付钱的是子女吗？', chain:['谁决定买、谁付钱、谁使用？','怎么降低老人的操作门槛？','和养老机构怎么分成？'],
+    points:['分清付费方和使用方；','展示适老化设计的实测结果；','给出合作分成模式。'],
+    src:'往届获资导师 · 银发经济赛道', tags:['创青春','银发经济','种子期'] },
+  { q:'你们的专利是发明还是实用新型？核心专利在谁名下？', chain:['专利在学校名下还是公司名下？','有没有职务发明的纠纷风险？','被诉侵权时怎么应对？'],
+    points:['如实说明专利类型与归属；','有学校共有就讲清授权或转让安排；','准备一份知识产权清单。'],
+    src:'往届获资导师 · 硬科技赛道', tags:['挑战杯','硬科技','种子期'] },
+  { q:'你们现在一个月花多少钱？账上还有多少现金？', chain:['最大的一项成本是什么？','现金流预计什么时候转正？','融资失败还能撑多久？'],
+    points:['报具体数字，不要模糊；','说清成本结构；','给出最坏情况下的生存方案。'],
+    src:'往届获资导师 · 投资机构', tags:['中国创新创业大赛','通用','天使轮'] },
+  { q:'你们访谈了多少用户？有没有哪个结论被用户推翻过？', chain:['访谈对象是怎么找的？','举一个被用户否定的功能？','数据和行业报告对得上吗？'],
+    points:['给出访谈数量与方式；','敢于讲被推翻的假设，这是加分项；','说明你如何据此调整方案。'],
+    src:'往届获资导师 · 大创评审', tags:['大创','通用','通用'] },
+  { q:'你们的日活和月活是多少？留存曲线拉出来看看。', chain:['次月留存是多少？','用户流失最多的节点在哪？','做过召回吗，效果如何？'],
+    points:['报真实数据，不报注册量充数；','指出流失节点和原因；','有召回数据就一起给。'],
+    src:'往届获资导师 · 消费赛道', tags:['互联网+','消费','成长期'] },
+  { q:'你们打算怎么进线下渠道？经销商凭什么帮你卖？', chain:['毛利空间够分给几层渠道？','已经谈成了哪些渠道？','窜货和价格怎么管？'],
+    points:['算清渠道分润；','列出已签约或试点的渠道；','有价格管控办法就说明。'],
+    src:'往届获资导师 · 消费赛道', tags:['三创赛','消费','成长期'] },
+  { q:'这个项目拿过政府补贴吗？没有补贴还成立吗？', chain:['补贴占总收入多少？','政策变了怎么办？','和政府的合作是怎么落地的？'],
+    points:['把补贴和经营收入分开说；','证明没有补贴也能跑；','出示合作协议或批文。'],
+    src:'往届获资导师 · 乡村振兴赛道', tags:['创青春','乡村振兴','种子期'] },
+  { q:'你们最大的竞争对手是谁？他们最近一次融资是多少？', chain:['用一句话说清你们和他们的差异？','他们领先你们多远？','为什么你们能追上？'],
+    points:['点名真实竞品并了解其动态；','差异要具体到一项能力；','给出追赶路径。'],
+    src:'往届获资导师 · AI 应用赛道', tags:['互联网+','AI应用','天使轮'] },
+  { q:'投资人怎么从你们这里赚钱退出？', chain:['被收购还是上市？','有对标的退出案例吗？','回购条款打算怎么设？'],
+    points:['给出可行的退出路径；','引用同行业案例；','回购条款要有上限。'],
+    src:'往届获资导师 · 投资机构', tags:['中国创新创业大赛','通用','成长期'] },
+  { q:'你们现在有多少付费客户？合同金额多少？', chain:['续约率是多少？','最大客户占收入多少？','签单周期多长？'],
+    points:['付费客户数和合同额分开报；','续约率比新增更能说明产品价值；','说明大客户依赖风险。'],
+    src:'往届获资导师 · 企业服务赛道', tags:['互联网+','企业服务','成长期'] },
+  { q:'你们的核心指标和行业标杆比是多少？', chain:['测试条件一致吗？','成本比对手高在哪？','下一步的技术路线是什么？'],
+    points:['同口径对比才有说服力；','承认差距并说明原因；','给出清晰的技术路线图。'],
+    src:'往届获资导师 · 智能制造赛道', tags:['挑战杯','智能制造','成长期'] },
+  { q:'团队里谁懂技术、谁懂市场？短板怎么补？', chain:['有没有找过行业导师？','第一个全职销售什么时候招？','创始人之间有分歧怎么决策？'],
+    points:['坦诚说明短板；','给出补位时间表；','说明决策机制。'],
+    src:'往届获资导师 · 大赛评委', tags:['互联网+','通用','种子期'] },
+  { q:'项目让多少农户或用户增收了？这个数字怎么统计出来的？', chain:['增收数据是农户自己报的吗？','对比的是哪一年、什么基线？','项目撤出后收入能维持吗？'],
+    points:['给出可核验的统计口径；','有对照或基线数据更有说服力；','说明长效机制。'],
+    src:'往届获资导师 · 公益赛道', tags:['创青春','乡村振兴','成长期'] }
 ];
 function renderBank(){
   const el = $('#bank-body');
@@ -1137,16 +1201,390 @@ function renderBank(){
 }
 
 /* ================================================================
-   问卷反馈（占位）
+   试用反馈工具（问卷模板 / 收集 / 图表 / 预期问答）
 ================================================================ */
+const SURVEY_TEMPLATES = {
+  '通用': [
+    {type:'single', text:'你目前是怎么解决这个问题的？', options:['自己动手/人工处理','用现有产品或服务','找熟人帮忙','基本不处理']},
+    {type:'scale', text:'这个问题带给你的困扰程度', min:1, max:5, label:'1 = 几乎无感，5 = 非常困扰'},
+    {type:'single', text:'你愿意为解决这个问题每月支付多少？', options:['不愿意付费','10 元以内','10–50 元','50–100 元','100 元以上']},
+    {type:'multi', text:'你选择这类产品时最看重什么？', options:['价格','效果','操作简单','口碑推荐','售后保障','品牌']},
+    {type:'scale', text:'向朋友推荐这个方案的可能性', min:0, max:10, label:'0 = 完全不会，10 = 非常愿意'},
+    {type:'text', text:'你觉得这个方案最需要改进的一点是什么？'}
+  ],
+  '消费': [
+    {type:'single', text:'你多久会遇到一次这个问题？', options:['几乎每天','每周几次','每月几次','很少']},
+    {type:'single', text:'你现在用什么产品或方式来解决？', options:['某类常见品牌产品','线下门店/服务','自己动手','暂时没有好办法']},
+    {type:'scale', text:'你对现有方案的满意程度', min:1, max:5, label:'1 = 很不满意，5 = 很满意'},
+    {type:'single', text:'你愿意为更好的方案一次性支付多少？', options:['不愿意','50 元以内','50–200 元','200–500 元','500 元以上']},
+    {type:'multi', text:'什么会让你放弃一个新产品？', options:['价格贵','效果不明显','使用麻烦','不信任品牌','身边没人用']},
+    {type:'scale', text:'看到介绍后你愿意尝试的程度', min:1, max:5, label:'1 = 不会试，5 = 马上想试'},
+    {type:'text', text:'你希望这个产品额外提供什么？'}
+  ],
+  '教育': [
+    {type:'single', text:'你的身份是？', options:['一线教师','学校管理者','家长','学生','教育机构从业者']},
+    {type:'single', text:'你所在学校或机构的规模', options:['500 人以下','500–2000 人','2000 人以上','个人/家庭']},
+    {type:'multi', text:'你目前用哪些工具处理这类教学或管理任务？', options:['通用办公软件','专用软件平台','微信群等社交工具','纸质材料','没有固定工具']},
+    {type:'scale', text:'现有做法让你耗费的精力', min:1, max:5, label:'1 = 很省心，5 = 非常耗精力'},
+    {type:'single', text:'采购这类产品通常由谁决定？', options:['学校统一采购','年级或学科组','教师个人','家长自费','其他']},
+    {type:'scale', text:'如果有一款产品能解决这个问题，你愿意推荐学校采购吗', min:1, max:5, label:'1 = 不会，5 = 一定推荐'},
+    {type:'text', text:'你最担心这类产品出现什么问题？'}
+  ],
+  '医疗健康': [
+    {type:'single', text:'你的身份是？', options:['医生/护士','医院管理者','患者或家属','健康管理从业者','其他']},
+    {type:'scale', text:'这个问题对你的影响程度', min:1, max:5, label:'1 = 影响很小，5 = 影响很大'},
+    {type:'single', text:'你现在通过什么方式应对？', options:['医院正规诊疗','自行购药或处理','健康管理服务','没有处理']},
+    {type:'multi', text:'选择健康类产品或服务时你最在意什么？', options:['专业资质','安全性','有效性','价格','隐私保护','便利性']},
+    {type:'single', text:'你愿意为该方案每月支付多少？', options:['不愿意付费','50 元以内','50–200 元','200 元以上']},
+    {type:'scale', text:'你信任这个团队提供的方案的意愿', min:1, max:5, label:'1 = 完全不信任，5 = 非常信任'},
+    {type:'text', text:'你认为这个方案需要补充哪些专业支持？'}
+  ],
+  '乡村振兴': [
+    {type:'single', text:'你的身份是？', options:['农户/种养殖户','村干部或合作社','返乡创业者','农产品采购商','其他']},
+    {type:'scale', text:'目前销售或生产环节中最棘手问题的困扰程度', min:1, max:5, label:'1 = 不太困扰，5 = 非常困扰'},
+    {type:'single', text:'你的产品主要通过什么渠道销售？', options:['本地集市或批发商','合作社统一收购','电商平台或直播','自己零售','其他']},
+    {type:'single', text:'你愿意为增加销量或收益的服务支付多少？', options:['不愿意','按销售额分成','每年 500 元以内','每年 500–2000 元','2000 元以上']},
+    {type:'multi', text:'你最希望这类服务帮你解决什么？', options:['销路','价格','物流','品牌','技术指导','资金']},
+    {type:'scale', text:'你愿意参与该项目的意愿', min:1, max:5, label:'1 = 不愿意，5 = 非常愿意'},
+    {type:'text', text:'你担心参与项目会出现什么问题？'}
+  ],
+  '硬科技': [
+    {type:'single', text:'你的身份是？', options:['企业技术负责人','企业管理者','科研人员','投资或产业人士','其他']},
+    {type:'scale', text:'现有方案在关键指标上的满足程度', min:1, max:5, label:'1 = 远不能满足，5 = 完全满足'},
+    {type:'multi', text:'采购这类技术或产品时你最看重什么？', options:['性能指标','稳定性','价格','交付周期','售后与技术支持','国产化替代']},
+    {type:'single', text:'你们的采购决策周期通常多长？', options:['1 个月内','1–3 个月','3–6 个月','半年以上']},
+    {type:'scale', text:'看到方案后你愿意进入测试或试用的程度', min:1, max:5, label:'1 = 不愿意，5 = 愿意立即试用'},
+    {type:'text', text:'你们最关心这项技术的哪项指标？'}
+  ],
+  '企业服务': [
+    {type:'single', text:'你的身份是？', options:['企业负责人','部门负责人','一线员工','IT/信息化人员','其他']},
+    {type:'single', text:'你所在公司的规模', options:['20 人以下','20–100 人','100–500 人','500 人以上']},
+    {type:'scale', text:'这个业务问题每月占用团队的时间', min:1, max:5, label:'1 = 几乎不占，5 = 占用大量时间'},
+    {type:'single', text:'你们目前用什么方式处理这项业务？', options:['人工表格处理','现有软件系统','外包给第三方','没有专门处理']},
+    {type:'single', text:'为这项需求公司每年可接受的预算', options:['暂时没有预算','1 万元以内','1–5 万元','5–20 万元','20 万元以上']},
+    {type:'multi', text:'选型企业软件时你们最看重什么？', options:['能否对接现有系统','数据安全','实施周期','价格','售后服务','成功案例']},
+    {type:'scale', text:'愿意安排一次产品演示或试用的程度', min:1, max:5, label:'1 = 不需要，5 = 希望尽快安排'},
+    {type:'text', text:'要让你们最终采购，还需要满足什么条件？'}
+  ]
+};
+const SV = { tab:'list', editing:null, fillId:null, resultId:null };
+function persistSurveys(){ LS.set('rc_surveys', surveys); }
+function getSurvey(id){ return surveys.find(s=>s.id===id); }
+function newQuestion(type){
+  if(type==='single') return {id:uid(), type, text:'新的单选题', options:['选项一','选项二','选项三']};
+  if(type==='multi')  return {id:uid(), type, text:'新的多选题', options:['选项一','选项二','选项三']};
+  if(type==='scale')  return {id:uid(), type, text:'新的量表题', min:1, max:5, label:'1 = 最低，5 = 最高'};
+  return {id:uid(), type:'text', text:'新的开放题'};
+}
+function createSurvey(name, track){
+  const tpl = SURVEY_TEMPLATES[track] || SURVEY_TEMPLATES['通用'];
+  const s = { id:uid(), name, track, createdAt:Date.now(), responses:[],
+              questions: tpl.map(q=>Object.assign({}, q, {id:uid(), options:(q.options||[]).slice()})) };
+  surveys.unshift(s); persistSurveys(); return s;
+}
+const TYPE_NAME = {single:'单选', multi:'多选', scale:'量表', text:'开放题'};
+function pct(a,b){ return b ? Math.round(a/b*100)+'%' : '0%'; }
+
 function renderSurvey(){
-  $('#survey-body').innerHTML =
-    '<div class="card"><h2>试用反馈工具（方案第三步，占位）</h2>'
-    + '<p>目标：赛前拿到可插入 PPT 的验证数据，评委追问数据来源时答得上。</p>'
-    + '<ul class="tight"><li>问卷访谈模板：按赛道预置问题（使用频次、付费意愿、替代方案）。</li>'
-    + '<li>数据图表：回收后一键生成可插入 PPT 的图表与应答要点。</li>'
-    + '<li>预期问答：把回收数据转成“评委可能怎么追问 + 怎么答”。</li></ul>'
-    + '<div class="banner info">当前原型不含此模块；前两步（语音分析、导师协作流程）验证通过后开发，依赖前两步已验证的流程。</div></div>';
+  const el = $('#survey-body');
+  let html = '<div class="card" style="padding:10px 14px"><div class="flexbar"><h2 style="margin:0">试用反馈工具</h2><span class="spacer"></span>'
+    + '<button class="btn btn-mini" data-svtab="list">我的问卷</button>'
+    + '<button class="btn btn-mini" data-svtab="new">新建问卷</button></div>'
+    + '<p class="muted" style="margin:6px 0 0">三步拿到能写进 PPT 的验证数据：按赛道选一份问卷模板并修改 → 发给真实用户填写（导出成问卷网页文件，或当面访谈时直接录入）→ 导入答卷，自动生成图表和评委预期问答。</p></div>';
+  if(SV.editing && getSurvey(SV.editing))        html += surveyEditorHTML(getSurvey(SV.editing));
+  else if(SV.fillId && getSurvey(SV.fillId))    html += surveyFillHTML(getSurvey(SV.fillId));
+  else if(SV.resultId && getSurvey(SV.resultId)) html += surveyResultHTML(getSurvey(SV.resultId));
+  else if(SV.tab==='new')                       html += surveyNewHTML();
+  else                                          html += surveyListHTML();
+  el.innerHTML = html;
+  bindSurvey();
+}
+function surveyListHTML(){
+  if(!surveys.length) return '<div class="card"><div class="empty">还没有问卷。点右上角「新建问卷」，选一个赛道模板开始。</div></div>';
+  return '<div class="card"><h2>我的问卷</h2><table><thead><tr><th>问卷</th><th>赛道模板</th><th>题目</th><th>回收</th><th>创建时间</th><th>操作</th></tr></thead><tbody>'
+    + surveys.map(s=>'<tr><td><b>'+escHtml(s.name)+'</b></td><td>'+escHtml(s.track)+'</td><td>'+s.questions.length+' 题</td><td>'+(s.responses||[]).length+' 份</td><td>'+new Date(s.createdAt).toLocaleDateString('zh-CN')+'</td>'
+      +'<td style="white-space:nowrap">'
+      +'<button class="btn btn-mini" data-svop="edit" data-id="'+s.id+'">编辑</button> '
+      +'<button class="btn btn-mini" data-svop="fill" data-id="'+s.id+'">录入答卷</button> '
+      +'<button class="btn btn-mini" data-svop="export" data-id="'+s.id+'">导出问卷</button> '
+      +'<button class="btn btn-mini" data-svop="import" data-id="'+s.id+'">导入答卷</button> '
+      +'<button class="btn btn-mini" data-svop="result" data-id="'+s.id+'">看结果</button> '
+      +'<button class="btn btn-mini" data-svop="del" data-id="'+s.id+'">删除</button>'
+      +'</td></tr>').join('')
+    + '</tbody></table><input type="file" id="sv-import-file" accept=".json,application/json" multiple style="display:none"></div>'
+    + '<div class="banner info">怎么发给用户：点「导出问卷」会得到一个网页文件，微信发给对方，对方双击打开、填完点提交，会得到一份答卷文件再发回给你；你点「导入答卷」把这些文件收进来即可。整个过程不需要服务器。</div>';
+}
+function surveyNewHTML(){
+  return '<div class="card"><h2>新建问卷</h2><div class="row"><div><label class="fld">问卷名称</label><input type="text" id="sv-new-name" placeholder="例如：校园二手交易需求验证（学生版）"></div>'
+    + '<div><label class="fld">赛道模板</label><select id="sv-new-track">'+Object.keys(SURVEY_TEMPLATES).map(k=>'<option>'+k+'</option>').join('')+'</select></div></div>'
+    + '<p class="muted">模板只是起点，下一步可以改题目、改选项、增删题目。</p>'
+    + '<button class="btn primary" id="sv-new-go">根据模板创建</button> <button class="btn" data-svtab="list">返回</button></div>';
+}
+function surveyEditorHTML(s){
+  const rows = s.questions.map((q,i)=>'<div class="edrow" data-qid="'+q.id+'">'
+    + '<select data-ed="type"><option value="single"'+(q.type==='single'?' selected':'')+'>单选</option><option value="multi"'+(q.type==='multi'?' selected':'')+'>多选</option><option value="scale"'+(q.type==='scale'?' selected':'')+'>量表</option><option value="text"'+(q.type==='text'?' selected':'')+'>开放题</option></select>'
+    + '<input type="text" data-ed="text" value="'+escHtml(q.text)+'" placeholder="题目">'
+    + (q.type==='scale'
+        ? '<div class="row" style="gap:6px"><input type="number" data-ed="min" value="'+q.min+'" style="width:70px" title="最低分"><input type="number" data-ed="max" value="'+q.max+'" style="width:70px" title="最高分"><input type="text" data-ed="label" value="'+escHtml(q.label||'')+'" placeholder="两端含义说明"></div>'
+        : (q.type==='text' ? '<div class="muted">开放题，受访者自由填写</div>' : '<input type="text" data-ed="options" value="'+escHtml((q.options||[]).join('，'))+'" placeholder="选项，用逗号分隔">'))
+    + '<button class="btn btn-mini" data-qdel="'+q.id+'" title="删除本题">✕</button></div>').join('');
+  return '<div class="card"><div class="flexbar"><h2 style="margin:0">编辑：'+escHtml(s.name)+'</h2><span class="spacer"></span><button class="btn primary" data-svop="list">保存并返回</button></div>'
+    + '<p class="muted">改完直接离开即可，修改会自动保存。选项用逗号分隔。</p>'
+    + '<div id="sv-rows">'+rows+'</div>'
+    + '<div style="margin-top:10px">添加题目：<button class="btn btn-mini" data-qadd="single">+ 单选</button> <button class="btn btn-mini" data-qadd="multi">+ 多选</button> <button class="btn btn-mini" data-qadd="scale">+ 量表</button> <button class="btn btn-mini" data-qadd="text">+ 开放题</button></div></div>';
+}
+function formFieldsHTML(s){
+  return s.questions.map((q,i)=>{
+    const legend = (i+1)+'. '+escHtml(q.text)+(q.label?'<span class="hint">'+escHtml(q.label)+'</span>':'');
+    if(q.type==='single') return '<fieldset class="q"><legend>'+legend+'</legend>'+q.options.map((o,j)=>'<label class="opt"><input type="radio" name="q'+i+'" value="'+j+'" required> '+escHtml(o)+'</label>').join('')+'</fieldset>';
+    if(q.type==='multi')  return '<fieldset class="q"><legend>'+legend+'</legend>'+q.options.map((o,j)=>'<label class="opt"><input type="checkbox" name="q'+i+'" value="'+j+'"> '+escHtml(o)+'</label>').join('')+'</fieldset>';
+    if(q.type==='scale'){ let r=''; for(let v=q.min; v<=q.max; v++){ r+='<label class="sc"><input type="radio" name="q'+i+'" value="'+v+'" required><span>'+v+'</span></label>'; }
+      return '<fieldset class="q"><legend>'+legend+'</legend><div class="scales">'+r+'</div></fieldset>'; }
+    return '<fieldset class="q"><legend>'+legend+'</legend><textarea name="q'+i+'" rows="3" required></textarea></fieldset>';
+  }).join('');
+}
+function readAnswers(s){
+  const answers = {};
+  s.questions.forEach((q,i)=>{
+    const els = $$('[name="q'+i+'"]');
+    if(q.type==='multi') answers[q.id] = els.filter(x=>x.checked).map(x=>+x.value);
+    else if(q.type==='single'||q.type==='scale'){ const c = els.find(x=>x.checked); answers[q.id] = c ? +c.value : null; }
+    else answers[q.id] = (els[0] ? els[0].value : '').trim();
+  });
+  return answers;
+}
+function surveyFillHTML(s){
+  return '<div class="card"><div class="flexbar"><h2 style="margin:0">录入答卷：'+escHtml(s.name)+'</h2><span class="spacer"></span><button class="btn" data-svop="list">返回</button></div>'
+    + '<p class="muted">当面访谈或电话访谈时，由你代为填写；每提交一次算一份答卷。</p>'
+    + '<form id="sv-form">'+formFieldsHTML(s)+'<button class="btn primary" type="submit">提交这份答卷</button></form></div>';
+}
+function exportSurveyHTML(s){
+  const data = JSON.stringify({surveyId:s.id, name:s.name, track:s.track, questions:s.questions}).replace(/</g,'\\u003c');
+  const css = 'body{font:14px/1.7 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#1f2937;background:#f5f7fa;margin:0}main{max-width:680px;margin:0 auto;padding:24px 16px}'
+    + '.card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:18px 20px}h1{font-size:20px;margin:0 0 6px}p.m{color:#6b7280;margin:0 0 12px}'
+    + 'fieldset{border:1px solid #e5e7eb;border-radius:10px;padding:10px 14px;margin:12px 0}legend{font-weight:600;padding:0 4px}.hint{font-weight:400;color:#6b7280;font-size:12px;margin-left:8px}'
+    + 'label.opt{display:block;padding:4px 0;cursor:pointer}label.opt input{margin-right:8px}.scales{display:flex;gap:12px;flex-wrap:wrap}label.sc{display:flex;flex-direction:column;align-items:center;font-size:12px;color:#6b7280;cursor:pointer}label.sc input{margin-bottom:2px}'
+    + 'textarea{font:inherit;width:100%;padding:8px;border:1px solid #e5e7eb;border-radius:8px;box-sizing:border-box}'
+    + 'button{font:inherit;font-size:15px;padding:10px 22px;border:0;border-radius:10px;background:#3b5bfd;color:#fff;cursor:pointer;margin-top:8px}';
+  return '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+escHtml(s.name)+'</title><style>'+css+'</style></head><body><main>'
+    + '<div class="card"><h1>'+escHtml(s.name)+'</h1><p class="m">这是一份匿名问卷，大约需要 3 分钟。提交后会生成一份答卷文件，请把它发回给你认识的同学，谢谢！</p>'
+    + '<form id="f">'+formFieldsHTML(s)+'<button type="submit">提交并生成答卷文件</button></form>'
+    + '<div id="done" style="display:none;padding:14px;background:#e6f7f0;color:#0e9f6e;border-radius:10px">答卷已生成并开始下载。请把下载到的那个文件发回给发起问卷的同学。</div></div>'
+    + '</main><script>var DATA='+data+';'
+    + 'document.getElementById("f").addEventListener("submit",function(e){e.preventDefault();var a={};DATA.questions.forEach(function(q,i){var els=[].slice.call(document.querySelectorAll("[name=q"+i+"]"));'
+    + 'if(q.type==="multi"){a[q.id]=els.filter(function(x){return x.checked}).map(function(x){return +x.value;});}'
+    + 'else if(q.type==="single"||q.type==="scale"){var c=els.filter(function(x){return x.checked})[0];a[q.id]=c?+c.value:null;}'
+    + 'else{a[q.id]=(els[0]?els[0].value:"").trim();}});'
+    + 'var p={app:"pitchmate-survey-response",surveyId:DATA.surveyId,surveyName:DATA.name,at:Date.now(),answers:a};'
+    + 'var b=new Blob([JSON.stringify(p,null,2)],{type:"application/json"});var u=URL.createObjectURL(b);var l=document.createElement("a");l.href=u;'
+    + 'l.download="答卷-"+DATA.name+"-"+new Date().toISOString().slice(0,16).replace(/[:T]/g,"-")+".json";document.body.appendChild(l);l.click();l.remove();'
+    + 'document.getElementById("f").style.display="none";document.getElementById("done").style.display="block";});'
+    + '<'+'/script></body></html>';
+}
+
+/* ---------- 统计与图表 ---------- */
+function statsFor(q, responses){
+  const vals = responses.map(r=>r.answers[q.id]).filter(v=>v!=null && v!=='' && !(Array.isArray(v)&&!v.length));
+  const n = responses.length;
+  if(q.type==='single' || q.type==='multi'){
+    const counts = (q.options||[]).map(o=>({opt:o, n:0}));
+    vals.forEach(v=>{ (Array.isArray(v)?v:[v]).forEach(j=>{ if(counts[j]) counts[j].n++; }); });
+    return {type:q.type, n, answered:vals.length, counts};
+  }
+  if(q.type==='scale'){
+    const nums = vals.map(Number); const avg = nums.length ? nums.reduce((a,b)=>a+b,0)/nums.length : 0;
+    const dist = {}; nums.forEach(v=>{ dist[v]=(dist[v]||0)+1; });
+    return {type:'scale', n, answered:nums.length, avg, dist, maxCount:dist[q.max]||0, promoters:nums.filter(v=>v>=9).length, detractors:nums.filter(v=>v<=6).length};
+  }
+  return {type:'text', n, samples:vals};
+}
+function svgBars(items, n, title){
+  const W = 680, rowH = 30, pt = 8, lw = 230, pr = 110;
+  const H = pt + items.length*rowH + 6;
+  const max = Math.max(1, ...items.map(i=>i.n));
+  const bw = W - lw - pr;
+  const rows = items.map((it,i)=>{
+    const y = pt + i*rowH; const w = Math.max(0, it.n/max*bw);
+    const label = it.label.length>15 ? it.label.slice(0,14)+'…' : it.label;
+    return '<text x="0" y="'+(y+18)+'" font-size="13" fill="#1f2937">'+escHtml(label)+'</text>'
+      + '<rect x="'+lw+'" y="'+(y+6)+'" width="'+bw+'" height="14" fill="#eef0f4" rx="4"/>'
+      + '<rect x="'+lw+'" y="'+(y+6)+'" width="'+w.toFixed(1)+'" height="14" fill="#3b5bfd" rx="4"/>'
+      + '<text x="'+(lw+bw+8)+'" y="'+(y+18)+'" font-size="12" fill="#374151">'+it.n+' 人（'+pct(it.n,n)+'）</text>';
+  }).join('');
+  return '<svg xmlns="http://www.w3.org/2000/svg" class="chart" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" style="font-family:-apple-system,PingFang SC,Microsoft YaHei,sans-serif;background:#fff">'
+    + '<title>'+escHtml(title||'')+'</title>'+rows+'</svg>';
+}
+function chartFor(q, st, n){
+  if(st.type==='single' || st.type==='multi') return svgBars(st.counts.map(c=>({label:c.opt, n:c.n})), st.answered, q.text);
+  if(st.type==='scale'){
+    const items = []; for(let v=q.min; v<=q.max; v++){ items.push({label:v+' 分', n:st.dist[v]||0}); }
+    return '<div class="muted">平均 <b>'+st.avg.toFixed(1)+'</b> 分（'+st.answered+' 人作答，'+q.min+'–'+q.max+' 分制）</div>'+svgBars(items, st.answered, q.text);
+  }
+  if(st.type==='text'){
+    return st.samples.length ? '<ul class="tight">'+st.samples.map(t=>'<li>“'+escHtml(t)+'”</li>').join('')+'</ul>' : '<div class="muted">暂无回答</div>';
+  }
+  return '';
+}
+function buildSurveyQA(s){
+  const n = (s.responses||[]).length;
+  const out = [{q:'这些数据是怎么来的？样本量多少？', a:'共回收 '+n+' 份有效问卷，模板为「'+s.track+'」赛道。上台前请补充三件事：发放时间、发放渠道（微信群、线下访谈等）、受访者是怎样筛选出来的目标用户。'}];
+  s.questions.forEach(q=>{
+    const st = statsFor(q, s.responses||[]);
+    if(st.type==='single'){
+      const top = st.counts.slice().sort((a,b)=>b.n-a.n)[0];
+      if(q.text.indexOf('支付')>=0 || q.text.indexOf('预算')>=0) out.push({q:'用户真的愿意付钱吗？', a:'受访者中 '+pct(top.n, st.answered)+' 选择“'+top.opt+'”。要说明样本是目标付费人群还是泛人群。'});
+      else out.push({q:'关于“'+q.text+'”的调查结果是什么？', a:'选择最多的是“'+top.opt+'”，占 '+pct(top.n, st.answered)+'（'+st.answered+' 人作答）。'});
+    } else if(st.type==='multi'){
+      const top3 = st.counts.slice().sort((a,b)=>b.n-a.n).slice(0,3);
+      out.push({q:'“'+q.text+'”的排名情况？', a:'排名前三：'+top3.map(c=>c.opt+' '+pct(c.n, st.answered)).join('、')+'。多选题比例按作答人数计算。'});
+    } else if(st.type==='scale'){
+      out.push({q:'“'+q.text+'”的得分情况？', a:'平均 '+st.avg.toFixed(1)+' 分，打最高分的有 '+pct(st.maxCount, st.answered)+'。'});
+      if(q.max>=10) out.push({q:'推荐意愿怎么解读？', a:'9–10 分占 '+pct(st.promoters, st.answered)+'，0–6 分占 '+pct(st.detractors, st.answered)+'。样本量小于 50 时建议直接报比例，不要说 NPS。'});
+    } else if(st.type==='text'){
+      if(st.samples.length) out.push({q:'用户原话里最典型的反馈是什么？', a: st.samples.slice(0,3).map(t=>'“'+t+'”').join('；')+'（共 '+st.samples.length+' 条开放回答）'});
+    }
+  });
+  return out;
+}
+function surveyResultHTML(s){
+  const rs = s.responses||[];
+  if(!rs.length) return '<div class="card"><h2>'+escHtml(s.name)+' · 结果</h2><div class="empty">还没有答卷。先「导出问卷」发给用户，或「录入答卷」。</div><button class="btn" data-svop="list">返回</button></div>';
+  const times = rs.map(r=>r.at).sort((a,b)=>a-b);
+  let body = '<div class="card"><div class="flexbar"><h2 style="margin:0">'+escHtml(s.name)+' · 结果</h2><span class="spacer"></span>'
+    + '<button class="btn btn-mini" data-svop="export-result" data-id="'+s.id+'">导出结果页</button><button class="btn btn-mini" data-svop="list">返回</button></div>'
+    + '<p class="muted">回收 '+rs.length+' 份 · '+new Date(times[0]).toLocaleDateString('zh-CN')+' 至 '+new Date(times[times.length-1]).toLocaleDateString('zh-CN')+' · 每张图右侧可下载成图片插入 PPT</p>';
+  s.questions.forEach((q,i)=>{
+    const st = statsFor(q, rs);
+    body += '<h3>'+(i+1)+'. '+escHtml(q.text)+(q.label?' <span class="muted">'+escHtml(q.label)+'</span>':'')+'</h3>'
+      + '<div class="flexbar" style="align-items:flex-start;gap:12px"><div style="flex:1;min-width:0" id="sv-chart-'+i+'">'+chartFor(q, st, rs.length)+'</div>'
+      + (st.type!=='text' ? '<button class="btn btn-mini" data-svop="png" data-idx="'+i+'">下载图片</button>' : '') + '</div>';
+  });
+  body += '</div>';
+  const qa = buildSurveyQA(s);
+  body += '<div class="card"><div class="flexbar"><h2 style="margin:0">评委预期问答</h2><span class="spacer"></span><button class="btn btn-mini" data-svop="copyqa">复制全部</button></div>'
+    + '<p class="muted">根据回收数据自动生成，上台前请按实际情况补充发放渠道和受访者筛选条件。</p>'
+    + qa.map(x=>'<div class="kv" style="display:block"><div><b>问：'+escHtml(x.q)+'</b></div><div>答：'+escHtml(x.a)+'</div></div>').join('')+'</div>';
+  return body;
+}
+function svgToPng(svg, filename){
+  const xml = new XMLSerializer().serializeToString(svg);
+  const img = new Image();
+  img.onload = ()=>{
+    const c = document.createElement('canvas');
+    c.width = svg.viewBox.baseVal.width*2 || 1360; c.height = svg.viewBox.baseVal.height*2 || 600;
+    const ctx = c.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,c.width,c.height);
+    ctx.drawImage(img, 0, 0, c.width, c.height);
+    c.toBlob(b=>downloadBlob(b, filename), 'image/png');
+  };
+  img.onerror = ()=>alert('图片导出失败，可以改用「导出结果页」后截图。');
+  img.src = 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(xml);
+}
+function exportSurveyResult(s){
+  const css = document.querySelector('style').textContent;
+  const rs = s.responses||[];
+  let body = '<div class="card"><h1>'+escHtml(s.name)+' · 验证数据</h1><p class="muted">回收 '+rs.length+' 份 · '+escHtml(s.track)+'赛道模板 · '+new Date().toLocaleDateString('zh-CN')+' 导出</p></div>';
+  s.questions.forEach((q,i)=>{ const st = statsFor(q, rs); body += '<div class="card"><h2>'+(i+1)+'. '+escHtml(q.text)+'</h2>'+chartFor(q, st, rs.length)+'</div>'; });
+  body += '<div class="card"><h2>评委预期问答</h2>'+buildSurveyQA(s).map(x=>'<div class="kv" style="display:block"><div><b>问：'+escHtml(x.q)+'</b></div><div>答：'+escHtml(x.a)+'</div></div>').join('')+'</div>';
+  downloadBlob(new Blob(['<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><title>'+escHtml(s.name)+' · 验证数据</title><style>'+css+'\nbody{background:#fff}</style></head><body><main style="max-width:900px;margin:0 auto;padding:24px 20px">'+body+'</main></body></html>'], {type:'text/html;charset=utf-8'}), s.name+'-验证数据.html');
+}
+
+/* ---------- 事件绑定 ---------- */
+function bindSurvey(){
+  const root = $('#survey-body');
+  root.querySelectorAll('[data-svtab]').forEach(b=>b.onclick = ()=>{ SV.tab = b.dataset.svtab; SV.editing = SV.fillId = SV.resultId = null; renderSurvey(); });
+  const go = $('#sv-new-go');
+  if(go) go.onclick = ()=>{
+    const name = $('#sv-new-name').value.trim();
+    if(!name){ alert('请先填写问卷名称。'); return; }
+    const s = createSurvey(name, $('#sv-new-track').value);
+    SV.editing = s.id; renderSurvey();
+  };
+  /* 编辑器 */
+  const rows = $('#sv-rows');
+  if(rows){
+    const s = getSurvey(SV.editing);
+    rows.addEventListener('input', e=>{
+      const row = e.target.closest('[data-qid]'); if(!row) return;
+      const q = s.questions.find(x=>x.id===row.dataset.qid); if(!q) return;
+      const k = e.target.dataset.ed;
+      if(k==='text') q.text = e.target.value;
+      else if(k==='options') q.options = e.target.value.split(/[,，]/).map(x=>x.trim()).filter(Boolean);
+      else if(k==='min') q.min = Math.min(+e.target.value||1, q.max-1);
+      else if(k==='max') q.max = Math.max(+e.target.value||5, q.min+1);
+      else if(k==='label') q.label = e.target.value;
+      persistSurveys();
+    });
+    rows.addEventListener('change', e=>{
+      if(e.target.dataset.ed!=='type') return;
+      const row = e.target.closest('[data-qid]'); const q = s.questions.find(x=>x.id===row.dataset.qid); if(!q) return;
+      const fresh = newQuestion(e.target.value); fresh.id = q.id; fresh.text = q.text;
+      s.questions[s.questions.indexOf(q)] = fresh; persistSurveys(); renderSurvey();
+    });
+    rows.querySelectorAll('[data-qdel]').forEach(b=>b.onclick = ()=>{
+      if(!confirm('删除这道题？已有答卷里对应的数据将不再统计。')) return;
+      s.questions = s.questions.filter(x=>x.id!==b.dataset.qdel); persistSurveys(); renderSurvey();
+    });
+    root.querySelectorAll('[data-qadd]').forEach(b=>b.onclick = ()=>{
+      s.questions.push(newQuestion(b.dataset.qadd)); persistSurveys(); renderSurvey();
+    });
+  }
+  /* 本页录入 */
+  const form = $('#sv-form');
+  if(form){
+    const s = getSurvey(SV.fillId);
+    form.addEventListener('submit', e=>{
+      e.preventDefault();
+      s.responses = s.responses||[]; s.responses.push({at:Date.now(), answers:readAnswers(s)}); persistSurveys();
+      if(confirm('已录入 1 份答卷（累计 '+s.responses.length+' 份）。继续录入下一份吗？')){ form.reset(); } else { SV.fillId=null; SV.resultId=s.id; renderSurvey(); }
+    });
+  }
+  /* 列表与结果页操作 */
+  root.querySelectorAll('[data-svop]').forEach(b=>b.onclick = async ()=>{
+    const op = b.dataset.svop; const id = b.dataset.id;
+    if(op==='edit'){ SV.editing = id; renderSurvey(); }
+    else if(op==='fill'){ SV.fillId = id; renderSurvey(); }
+    else if(op==='result'){ SV.resultId = id; renderSurvey(); }
+    else if(op==='export'){ const s = getSurvey(id); downloadBlob(new Blob([exportSurveyHTML(s)], {type:'text/html;charset=utf-8'}), s.name+'-问卷.html'); }
+    else if(op==='del'){ const s = getSurvey(id); if(confirm('删除问卷「'+s.name+'」及其全部答卷？')){ surveys = surveys.filter(x=>x.id!==id); persistSurveys(); renderSurvey(); } }
+    else if(op==='import'){
+      const s = getSurvey(id); SV._importTarget = id;
+      let f = $('#sv-import-file');
+      if(!f){ f = document.createElement('input'); f.type='file'; f.accept='.json,application/json'; f.multiple=true; f.id='sv-import-file'; f.style.display='none'; root.appendChild(f); }
+      f.onchange = ()=>{ importResponses(getSurvey(SV._importTarget), Array.from(f.files||[])); f.value=''; };
+      f.click();
+    }
+    else if(op==='png'){
+      const s = getSurvey(SV.resultId); const i = +b.dataset.idx;
+      const svg = root.querySelector('#sv-chart-'+i+' svg');
+      if(svg) svgToPng(svg, s.name+'-第'+(i+1)+'题.png');
+    }
+    else if(op==='export-result'){ exportSurveyResult(getSurvey(SV.resultId)); }
+    else if(op==='copyqa'){
+      const txt = buildSurveyQA(getSurvey(SV.resultId)).map(x=>'问：'+x.q+'\n答：'+x.a).join('\n\n');
+      try{ await navigator.clipboard.writeText(txt); alert('已复制，可直接粘贴到 PPT 备注或文档里。'); }
+      catch(e){ alert('浏览器不允许自动复制，请手动选中文字复制。'); }
+    }
+  });
+}
+function importResponses(s, files){
+  if(!s) return;
+  let ok=0, bad=0, left=files.length;
+  const done = ()=>{ if(left) return; persistSurveys(); alert('导入完成：有效答卷 '+ok+' 份'+(bad?'，跳过 '+bad+' 个不匹配或损坏的文件':'')+'。'); renderSurvey(); };
+  if(!files.length){ done(); return; }
+  files.forEach(f=>{
+    const r = new FileReader();
+    r.onload = ()=>{
+      left--;
+      try{
+        const d = JSON.parse(r.result);
+        if(d && d.app==='pitchmate-survey-response' && d.surveyId===s.id && d.answers){ s.responses = s.responses||[]; s.responses.push({at:d.at||Date.now(), answers:d.answers}); ok++; }
+        else bad++;
+      }catch(e){ bad++; }
+      done();
+    };
+    r.onerror = ()=>{ left--; bad++; done(); };
+    r.readAsText(f);
+  });
 }
 
 /* ---------- 初始化 ---------- */
