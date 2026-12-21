@@ -3,114 +3,135 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PitchMate 路演伙伴 · 排练训练系统（原型 v0.1）</title>
+<title>PitchMate 路演伙伴 · 路演排练训练系统</title>
 <style>
 :root{
-  --bg:#f5f7fa; --card:#ffffff; --ink:#1f2937; --ink2:#6b7280;
-  --brand:#3b5bfd; --brand-ink:#fff; --brand-bg:#eef1ff;
-  --ok:#0e9f6e; --ok-bg:#e6f7f0; --warn:#d97706; --warn-bg:#fdf3e3;
-  --bad:#dc2626; --bad-bg:#fdecec; --line:#e5e7eb;
-  --radius:12px; --shadow:0 1px 3px rgba(16,24,40,.08),0 1px 2px rgba(16,24,40,.04);
+  --bg:#fff; --card:#fff; --ink:#222; --ink2:#666; --ink3:#999;
+  --brand:#1c6dc1; --brand-ink:#fff; --brand-bg:#eaf3fb; --brand-dark:#155a9f;
+  --ok:#3a9a4f; --ok-bg:#eef8ef; --warn:#c77a0a; --warn-bg:#fdf6e8;
+  --bad:#cc3b3b; --bad-bg:#fbeeee; --line:#e0e0e0; --line2:#f0f0f0;
+  --radius:3px; --shadow:none; --shadow-lg:0 0 0 1px #c9c9c9;
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.65 -apple-system,"PingFang SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif}
-.topbar{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line);padding:0 20px;display:flex;align-items:center;gap:22px;flex-wrap:wrap;box-shadow:var(--shadow)}
-.brand{font-weight:700;font-size:16px;padding:12px 0;display:flex;align-items:center;gap:8px}
-.brand .tag{font-weight:500;font-size:12px;color:var(--ink2);background:var(--brand-bg);border-radius:99px;padding:2px 10px}
-nav{display:flex;gap:2px;flex-wrap:wrap}
-nav button{border:0;background:transparent;padding:10px 13px;font:inherit;color:var(--ink2);cursor:pointer;border-radius:8px 8px 0 0}
-nav button:hover{color:var(--ink);background:#f3f4f6}
-nav button.on{color:var(--brand);font-weight:600;box-shadow:inset 0 -2px 0 var(--brand)}
-main{max-width:1080px;margin:0 auto;padding:22px 20px 60px}
+html{-webkit-font-smoothing:antialiased;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.65 "Helvetica Neue",Arial,"Hiragino Sans GB","Microsoft YaHei",sans-serif}
+.topbar{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid #d5d5d5;height:50px;padding:0 20px;display:flex;align-items:center;gap:20px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;white-space:nowrap}
+.brand .logo{width:22px;height:22px;border-radius:3px;background:var(--brand);color:#fff;font-size:13px;font-weight:700;display:inline-grid;place-items:center}
+.brand .sub{font-weight:400;font-size:13px;color:var(--ink2)}
+.top-cta{padding:5px 12px !important;font-size:13px;white-space:nowrap}
+@media(max-width:760px){.top-cta{display:none}.topbar{padding:0 12px;gap:10px}}
+@media(max-width:560px){.brand .sub{display:none}}
+nav{display:flex;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;height:50px}
+nav::-webkit-scrollbar{display:none}
+nav button{border:0;border-bottom:2px solid transparent;background:transparent;padding:0 13px;font:inherit;font-size:14px;color:var(--ink2);cursor:pointer;white-space:nowrap;height:50px}
+nav button:hover{color:var(--ink)}
+nav button.on{color:var(--brand);border-bottom-color:var(--brand);font-weight:700}
+main{max-width:1000px;margin:0 auto;padding:20px 20px 60px}
+@media(max-width:760px){main{padding:14px 12px 50px}}
 .view{display:none}
 .view.on{display:block}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin-bottom:16px;box-shadow:var(--shadow)}
-h1{font-size:22px;margin:.2em 0 .4em}
-h2{font-size:17px;margin:.1em 0 .6em}
-h3{font-size:14px;margin:1em 0 .4em;color:var(--ink)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin-bottom:16px;box-shadow:none}
+@media(max-width:760px){.card{padding:14px 12px}}
+h1{font-size:24px;line-height:1.35;margin:.2em 0 .5em;font-weight:700}
+h2{font-size:17px;line-height:1.4;margin:.2em 0 .6em;font-weight:700}
+h3{font-size:15px;margin:1.4em 0 .6em;color:var(--ink);font-weight:700}
 p{margin:.4em 0}
-.muted{color:var(--ink2);font-size:13px}
-.grid{display:grid;gap:14px}
+.muted{color:var(--ink2);font-size:12.5px;line-height:1.65}
+.grid{display:grid;gap:12px}
 .g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
 .g4{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
-button.btn{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 16px}
-button.btn:hover{background:#f3f4f6}
-button.btn.primary{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
-button.btn.danger{background:var(--bad);border-color:var(--bad);color:#fff}
-button.btn.big{font-size:16px;padding:12px 30px}
-button.btn:disabled{opacity:.45;cursor:not-allowed}
-input[type=text],input[type=number],textarea,select{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);width:100%}
-textarea{resize:vertical}
-label.fld{display:block;margin:10px 0 4px;font-size:13px;color:var(--ink2)}
-.row{display:flex;gap:12px;flex-wrap:wrap;align-items:end}
+button.btn{font:inherit;font-size:14px;cursor:pointer;border-radius:4px;border:1px solid #ccc;background:#f7f7f7;color:#333;padding:6px 13px;line-height:1.5;box-shadow:none}
+button.btn:hover{background:#eaeaea;border-color:#adadad;color:#222}
+button.btn:active{background:#e3e3e3;border-color:#999;box-shadow:inset 0 1px 2px rgba(0,0,0,.08)}
+button.btn.primary{background:var(--brand);border-color:#1a5fa9;color:var(--brand-ink)}
+button.btn.primary:hover{background:var(--brand-dark);border-color:#164f8a;color:#fff}
+button.btn.danger{background:var(--bad);border-color:#b53232;color:#fff}
+button.btn.danger:hover{background:#b73333;border-color:#9c2b2b;color:#fff}
+button.btn.big{font-size:16px;padding:9px 22px;border-radius:4px}
+button.btn:disabled{opacity:.5;cursor:not-allowed}
+button.btn:focus-visible,nav button:focus-visible{outline:2px solid #8fbcdf;outline-offset:1px}
+input[type=text],input[type=number],textarea,select{font:inherit;font-size:14px;padding:6px 10px;border:1px solid #ccc;border-radius:4px;background:#fff;color:var(--ink);width:100%}
+textarea{resize:vertical;line-height:1.6}
+input[type=text]:hover,input[type=number]:hover,textarea:hover,select:hover{border-color:#b2b2b2}
+input[type=text]:focus,input[type=number]:focus,textarea:focus,select:focus{border-color:#7fb0dc;box-shadow:0 0 0 3px rgba(28,109,193,.14);outline:0}
+label.fld{display:block;margin:12px 0 5px;font-size:13px;font-weight:700;color:#333}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
 .row>*{flex:1;min-width:130px}
-table{border-collapse:collapse;width:100%;font-size:13px}
-th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
-th{color:var(--ink2);font-weight:600;background:#fafbfc}
+table{border-collapse:collapse;width:100%;font-size:13px;border:1px solid var(--line)}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{color:#555;font-weight:700;font-size:12.5px;background:#f5f5f5}
 tr.clickable{cursor:pointer}
-tr.clickable:hover{background:#f6f8ff}
-.badge{display:inline-block;font-size:12px;border-radius:99px;padding:1px 9px;margin:0 4px 4px 0;background:#f3f4f6;color:var(--ink2)}
-.badge.ok{background:var(--ok-bg);color:var(--ok)}
-.badge.warn{background:var(--warn-bg);color:var(--warn)}
-.badge.bad{background:var(--bad-bg);color:var(--bad)}
-.badge.brand{background:var(--brand-bg);color:var(--brand)}
+tr.clickable:hover td{background:#f3f8fd}
+.badge{display:inline-block;font-size:12px;font-weight:400;border-radius:3px;padding:1px 6px;margin:0 3px 3px 0;background:#f1f1f1;color:var(--ink2);line-height:1.5;vertical-align:middle;border:1px solid #e3e3e3}
+.badge.ok{background:var(--ok-bg);color:var(--ok);border-color:#bfe3c5}
+.badge.warn{background:var(--warn-bg);color:var(--warn);border-color:#efd7a8}
+.badge.bad{background:var(--bad-bg);color:var(--bad);border-color:#efc0c0}
+.badge.brand{background:var(--brand-bg);color:var(--brand);border-color:#bfdcf3}
 .stat{display:flex;flex-direction:column;gap:2px}
-.stat b{font-size:22px;font-weight:700}
-.stat span{font-size:12px;color:var(--ink2)}
+.stat b{font-size:22px;font-weight:700;line-height:1.3}
+.stat span{font-size:12.5px;color:var(--ink2)}
 .stat.warn b{color:var(--warn)}
 .stat.bad b{color:var(--bad)}
 .stat.ok b{color:var(--ok)}
-.banner{border-radius:10px;padding:10px 14px;margin:10px 0;font-size:13px}
-.banner.warn{background:var(--warn-bg);color:var(--warn)}
-.banner.info{background:var(--brand-bg);color:var(--brand)}
-.banner.bad{background:var(--bad-bg);color:var(--bad)}
+.banner{border-radius:3px;padding:9px 13px;margin:10px 0;font-size:13px;line-height:1.6;border:1px solid transparent;border-left-width:3px}
+.banner.warn{background:var(--warn-bg);color:#8a5403;border-color:#eed9b0}
+.banner.info{background:var(--brand-bg);color:#1a5188;border-color:#bfdcf3}
+.banner.bad{background:var(--bad-bg);color:#9c2626;border-color:#efc0c0}
+.banner.ok{background:var(--ok-bg);color:#2c7a3c;border-color:#bfe3c5}
 svg.chart{width:100%;height:auto;display:block}
 details.adv{margin-top:12px}
-details.adv summary{cursor:pointer;color:var(--ink2);font-size:13px}
+details.adv summary{cursor:pointer;color:var(--brand);font-size:13px}
 .budgets{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .budgets input{width:72px;text-align:center}
 #live{display:none}
 #live-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}
 @media(max-width:860px){#live-grid{grid-template-columns:1fr}}
-#live-video-wrap{position:relative;background:#111;border-radius:10px;overflow:hidden;aspect-ratio:4/3}
+#live-video-wrap{position:relative;background:#111;border-radius:3px;overflow:hidden;aspect-ratio:4/3}
 #live-video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block}
-#live-overlay{position:absolute;left:10px;top:10px;right:10px;display:flex;gap:8px;flex-wrap:wrap}
-#live-overlay .chip{background:rgba(0,0,0,.55);color:#fff;border-radius:8px;padding:3px 10px;font-size:12px}
-#live-overlay .chip.warn{background:rgba(217,119,6,.85)}
-#live-overlay .chip.bad{background:rgba(220,38,38,.85)}
-#progress{height:8px;background:#e5e7eb;border-radius:99px;overflow:hidden;margin:8px 0}
+#live-overlay{position:absolute;left:8px;top:8px;right:8px;display:flex;gap:6px;flex-wrap:wrap}
+#live-overlay .chip{background:rgba(0,0,0,.6);color:#fff;border-radius:3px;padding:2px 8px;font-size:12px}
+#live-overlay .chip.warn{background:rgba(199,122,10,.9)}
+#live-overlay .chip.bad{background:rgba(204,59,59,.9)}
+#progress{height:8px;background:#e8e8e8;border-radius:2px;overflow:hidden;margin:8px 0}
 #progress i{display:block;height:100%;background:var(--brand);width:0%}
-#volmeter{height:12px;background:#e5e7eb;border-radius:99px;overflow:hidden;margin:6px 0 2px}
+#volmeter{height:12px;background:#e8e8e8;border-radius:2px;overflow:hidden;margin:6px 0 2px}
 #volmeter i{display:block;height:100%;background:var(--ok);width:0%}
-#live-transcript{height:170px;overflow-y:auto;background:#fafbfc;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:13px}
+#live-transcript{height:170px;overflow-y:auto;background:#fafafa;border:1px solid var(--line);border-radius:3px;padding:8px 10px;font-size:13px}
 #live-interim{color:var(--ink2)}
 .seg{margin:2px 0;cursor:text}
-.seg .t{color:var(--brand);font-size:11px;margin-right:6px;font-family:ui-monospace,Menlo,monospace}
-mark.fl{background:#fde2e2;color:var(--bad);border-radius:3px;padding:0 1px}
-.tagline{height:26px;position:relative;background:#eef0f4;border-radius:8px;margin:10px 0}
-.tagline i{position:absolute;top:0;width:6px;height:26px;border-radius:3px;cursor:pointer}
+.seg .t{color:var(--brand);font-size:11px;margin-right:6px;font-family:Menlo,Consolas,monospace}
+mark.fl{background:#fbdada;color:var(--bad);border-radius:2px;padding:0 1px}
+.tagline{height:26px;position:relative;background:#eee;border-radius:3px;margin:10px 0}
+.tagline i{position:absolute;top:0;width:6px;height:26px;border-radius:2px;cursor:pointer}
 .tagline i:hover{outline:2px solid var(--brand)}
-.timeline{position:relative;height:34px;background:#eef0f4;border-radius:8px;margin:12px 0 26px;cursor:pointer}
-.timeline i{position:absolute;top:0;width:5px;height:34px;border-radius:3px}
+.timeline{position:relative;height:34px;background:#eee;border-radius:3px;margin:12px 0 26px;cursor:pointer}
+.timeline i{position:absolute;top:0;width:5px;height:34px;border-radius:2px}
 .timeline .lbl{position:absolute;top:36px;font-size:10px;color:var(--ink2);transform:translateX(-50%)}
 .kv{display:flex;justify-content:space-between;font-size:13px;padding:3px 0;border-bottom:1px dashed var(--line)}
 .kv:last-child{border:0}
 ul.tight{margin:.4em 0;padding-left:20px}
 ul.tight li{margin:.25em 0}
-.qcard{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0}
+.qcard{border:1px solid var(--line);border-radius:3px;padding:12px 14px;margin:10px 0}
+.qcard:hover{border-color:#b5b5b5;background:#fcfcfc}
 .qcard .src{font-size:12px;color:var(--ink2)}
 .chain li{margin:.35em 0}
-.btn-mini{font-size:12px;padding:3px 10px;border-radius:7px}
+.btn-mini{font-size:12.5px;padding:3px 9px;border-radius:3px;box-shadow:none}
 .clickseek{color:var(--brand);cursor:pointer;text-decoration:underline dotted}
-video.player{width:100%;border-radius:10px;background:#000;max-height:420px}
-.empty{padding:26px 0;text-align:center;color:var(--ink2)}
-footer{max-width:1080px;margin:0 auto;padding:0 20px 40px;color:var(--ink2);font-size:12px}
+video.player{width:100%;border-radius:3px;background:#000;max-height:420px}
+.empty{padding:32px 16px;text-align:center;color:var(--ink2);border:1px dashed #ccc;border-radius:3px;line-height:1.7}
+footer{max-width:1000px;margin:0 auto;padding:0 20px 40px;color:var(--ink3);font-size:12px;border-top:1px solid var(--line2);padding-top:16px}
 .flexbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .spacer{flex:1}
-fieldset.q{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:10px 0}
-fieldset.q legend{font-weight:600;padding:0 4px}
+.devcheck{margin-top:12px;display:grid;gap:6px}
+.devcheck .dc{font-size:13px;padding:6px 10px;border-radius:3px;border:1px solid var(--line);background:#fff}
+.devcheck .dc.ok{border-color:var(--ok);color:var(--ok)}
+.devcheck .dc.bad{border-color:var(--bad);color:var(--bad);background:#fffafa}
+.devcheck .dc.busy{color:var(--ink2)}
+fieldset.q{border:1px solid var(--line);border-radius:3px;padding:8px 12px;margin:10px 0}
+fieldset.q legend{font-weight:700;padding:0 6px;font-size:14px}
 fieldset.q .hint{font-weight:400;color:var(--ink2);font-size:12px;margin-left:8px}
-label.opt{display:block;padding:4px 0;cursor:pointer}
+label.opt{display:block;padding:3px 0;cursor:pointer}
 label.opt input{width:auto;margin-right:8px}
 .scales{display:flex;gap:12px;flex-wrap:wrap}
 label.sc{display:flex;flex-direction:column;align-items:center;font-size:12px;color:var(--ink2);cursor:pointer}
@@ -118,12 +139,97 @@ label.sc input{width:auto;margin-bottom:2px}
 .edrow{display:grid;grid-template-columns:96px 1fr 1.3fr 36px;gap:8px;margin:8px 0;align-items:start}
 .edrow .muted{margin-top:6px}
 @media(max-width:800px){.edrow{grid-template-columns:1fr}}
+/* 综合分析 */
+.score{display:flex;align-items:baseline;gap:8px}
+.score b{font-size:36px;line-height:1;font-weight:700}
+.score span{font-size:13px;color:var(--ink2)}
+.scorebox{display:flex;gap:24px;flex-wrap:wrap;align-items:center;margin:6px 0 2px;padding:6px 0 10px}
+.subscores{display:flex;gap:20px;flex-wrap:wrap}
+.subscores .sub{display:flex;flex-direction:column;gap:2px;min-width:110px}
+.subscores .sub b{font-size:20px}
+.subscores .sub span{font-size:12px;color:var(--ink2)}
+.st0{color:var(--ok)} .st1{color:var(--warn)} .st2{color:var(--bad)}
+.legend{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:12px;color:var(--ink2);margin:4px 0 8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.posebar{width:100%;height:auto;display:block}
+.posebar rect{cursor:pointer}
+.posebar rect:hover{stroke:#333;stroke-width:1}
+.reading{border-left:3px solid var(--brand);padding:4px 12px;margin:8px 0;background:#f7fafd}
+.reading.warn{border-color:var(--warn);background:var(--warn-bg)}
+.reading.bad{border-color:var(--bad);background:var(--bad-bg)}
+.reading.ok{border-color:var(--ok);background:var(--ok-bg)}
+.kvgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0 24px}
+.covbar{display:inline-block;vertical-align:middle;width:90px;height:10px;background:#eee;border-radius:2px;overflow:hidden;margin-right:8px}
+.covbar i{display:block;height:100%;background:var(--ok)}
+.covbar i.low{background:var(--warn)} .covbar i.zero{background:var(--bad)}
+.tipsgrp{margin:8px 0 2px;font-weight:700;color:var(--ink)}
+#pose-status{font-size:13px;color:var(--ink2);margin:6px 0}
+/* 主页 */
+.hero{padding:8px 0 18px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.hero h1{font-size:26px;line-height:1.3;margin:0 0 8px}
+.hero .lead{font-size:14px;line-height:1.8;color:#555;margin:0;max-width:760px}
+.hero-stats{display:flex;border:1px solid var(--line);border-radius:3px;background:#fafafa;margin-top:16px}
+.hero-stats .hs{padding:10px 18px;border-right:1px solid var(--line);flex:1}
+.hero-stats .hs:last-child{border-right:0}
+.hero-stats .hs b{display:inline-block;font-size:20px;line-height:1.2;font-weight:700;margin-right:6px}
+.hero-stats .hs span{font-size:12.5px;color:var(--ink2);white-space:nowrap}
+@media(max-width:560px){.hero-stats .hs{padding:8px 10px}.hero-stats .hs span{white-space:normal}}
+.section-title{border-left:3px solid var(--brand);padding-left:10px;margin:0 0 12px;line-height:1.3}
+.section-title h2{margin:0;font-size:16px}
+.section-title .muted{font-size:12.5px;margin-left:8px}
+.mods{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+@media(max-width:1000px){.mods{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.mods{grid-template-columns:1fr}}
+.mod{border:1px solid var(--line);border-radius:3px;padding:14px 15px 12px;background:var(--card);display:flex;flex-direction:column;cursor:pointer}
+.mod:hover{border-color:#aaa;background:#fcfcfc}
+.mod:focus-visible{outline:2px solid #8fbcdf;outline-offset:1px}
+.mod h3{margin:0 0 6px;font-size:15px}
+.mod h3::before{content:"";display:inline-block;width:4px;height:13px;background:var(--brand);margin-right:7px;vertical-align:-1px}
+.mod p{margin:0;font-size:13px;line-height:1.65;color:var(--ink2);flex:1}
+.mod .note{font-size:12px;color:var(--ink3);margin:12px 0 8px;padding-top:8px;border-top:1px solid var(--line2)}
+.mod .mod-link{align-self:flex-start;border:0;background:transparent;color:var(--brand);font:inherit;font-size:13px;padding:0;cursor:pointer}
+.mod .mod-link::after{content:"\2192";margin-left:5px;display:inline-block;font-family:Arial,sans-serif}
+.mod .mod-link:hover{text-decoration:underline}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:10px}
+@media(max-width:860px){.steps{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.steps{grid-template-columns:1fr}}
+.step{border:1px solid var(--line);border-radius:3px;padding:12px 14px;background:#fff;display:flex;flex-direction:column}
+.step .hd{display:flex;align-items:baseline;gap:8px}
+.step .no{color:var(--ink3);font-weight:400;font-size:15px;font-family:Arial,Helvetica,sans-serif}
+.step b{font-size:14px}
+.step .ok{margin-left:auto;font-size:12px;font-weight:400;color:var(--ok)}
+.step p{margin:6px 0 12px;font-size:13px;color:var(--ink2);line-height:1.6;flex:1}
+.step .btn{width:100%;margin-top:auto;display:block}
+.pgrid{display:grid;grid-template-columns:minmax(300px,400px) 1fr;gap:24px;align-items:start;margin-top:8px}
+@media(max-width:900px){.pgrid{grid-template-columns:1fr}}
+.pgrid .radar{width:100%;max-width:400px;display:block;margin:0 auto}
+.plegend{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;font-size:12px;color:var(--ink2);margin-top:4px}
+.plegend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.plist{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;align-items:stretch}
+svg.radar{width:100%;height:auto;display:block;max-width:400px}
+#report-body h3,#compare-body h3{font-size:16px;padding-top:20px;margin-top:26px;border-top:1px solid var(--line2)}
+#report-body h3:first-of-type,#compare-body h3:first-of-type{padding-top:0;margin-top:6px;border-top:0}
+#setup h1{margin-top:0}
+.prob{display:flex;gap:10px;padding:9px 12px;border:1px solid var(--line);border-left:3px solid var(--line);border-radius:3px;background:#fff}
+.prob[data-sev="2"]{border-left-color:var(--bad);background:#fffafa}
+.prob[data-sev="1"]{border-left-color:var(--warn);background:#fffdf6}
+.prob[data-sev="0"]{border-left-color:var(--ok);background:#fafffb}
+.prob .dot{width:10px;height:10px;border-radius:2px;margin-top:7px;flex:none}
+.prob .ti{font-weight:700}
+.prob .ev{font-size:12px;color:var(--ink2);margin-top:2px;line-height:1.5}
+.prob .fix{font-size:13px;margin-top:5px;line-height:1.5}
+.badge.sev2{background:var(--bad-bg);color:var(--bad)}
+.badge.sev1{background:var(--warn-bg);color:var(--warn)}
+.legend .lab{display:inline-block;width:54px;font-size:12px;color:var(--ink2)}
+.sevfilter{font-size:12px;color:var(--ink2);display:flex;gap:14px;align-items:center;margin:4px 0 0 2px}
+.sevfilter label{cursor:pointer}
+.sevfilter input{width:auto;margin-right:4px}
 </style>
 </head>
 <body>
 
 <header class="topbar">
-  <div class="brand">PitchMate 路演伙伴 <span class="tag">原型 v0.1 · 对应方案第一步：语音分析</span></div>
+  <div class="brand"><span class="logo">P</span>PitchMate <span class="sub">路演伙伴</span></div>
   <nav id="nav">
     <button data-view="dash" class="on">工作台</button>
     <button data-view="practice">开始排练</button>
@@ -131,8 +237,8 @@ label.sc input{width:auto;margin-bottom:2px}
     <button data-view="compare">历史对比</button>
     <button data-view="mentor">导师批注</button>
     <button data-view="bank">追问题库</button>
-    <button data-view="survey">用户调研</button>
   </nav>
+  <button class="btn primary top-cta" id="top-start">开始排练</button>
 </header>
 
 <main>
@@ -140,6 +246,7 @@ label.sc input{width:auto;margin-bottom:2px}
 <section id="view-dash" class="view on"><div id="dash-body"></div></section>
 
 <section id="view-practice" class="view">
+  <div id="practice-top"></div>
   <div class="card" id="setup">
     <h1>新一次排练</h1>
     <p class="muted">打开网页即可练：允许摄像头和麦克风，对着镜头讲完一轮，系统自动生成表现报告。建议使用 Chrome / Edge。录像只保存在你本机浏览器里，不会上传。</p>
@@ -150,6 +257,8 @@ label.sc input{width:auto;margin-bottom:2px}
     </div>
     <label class="fld">每页时间预算（秒，可微调，默认按限时均分）</label>
     <div class="budgets" id="p-budgets"></div>
+    <label class="fld">每页要点（可选，每行对应一页，写 2–5 个这页必须讲到的词，用逗号或空格分隔）</label>
+    <textarea id="p-keys" rows="5" placeholder="第1页：项目名, 一句话定位&#10;第2页：痛点, 用户规模&#10;第3页：方案, 核心功能&#10;（不填则报告不做“内容贴合度”分析）"></textarea>
     <details class="adv">
       <summary>高级设置：口头禅词表 / 语速参考区间 / 停顿阈值</summary>
       <div class="row" style="margin-top:8px">
@@ -160,15 +269,16 @@ label.sc input{width:auto;margin-bottom:2px}
       </div>
       <p class="muted">保存后对之后所有排练生效；报告页也可以对转写文本做人工修正再重算指标。</p>
     </details>
-    <div style="margin-top:16px"><button class="btn primary big" id="btn-start">▶ 开始排练</button></div>
+    <div style="margin-top:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn primary big" id="btn-start">▶ 开始排练</button><button class="btn" id="btn-check" type="button">先检查设备和转写</button></div>
+    <div id="dev-check" class="devcheck" style="display:none"></div>
   </div>
 
   <div class="card" id="live">
     <div class="flexbar" style="margin-bottom:10px">
       <h2 style="margin:0" id="live-title">排练中</h2>
       <span class="spacer"></span>
-      <button class="btn primary" id="btn-flip">📄 翻页（空格键）</button>
-      <button class="btn danger" id="btn-stop">■ 结束并生成报告</button>
+      <button class="btn primary" id="btn-flip">翻页（空格键）</button>
+      <button class="btn danger" id="btn-stop">结束并生成报告</button>
     </div>
     <div id="live-grid">
       <div>
@@ -198,7 +308,6 @@ label.sc input{width:auto;margin-bottom:2px}
 <section id="view-compare" class="view"><div id="compare-body"></div></section>
 <section id="view-mentor" class="view"><div id="mentor-body"></div></section>
 <section id="view-bank" class="view"><div id="bank-body"></div></section>
-<section id="view-survey" class="view"><div id="survey-body"></div></section>
 
 </main>
 <footer>PitchMate 路演伙伴 · 原型版。录像、转写与指标全部在本机浏览器内处理；正式版方案见《路演排练训练系统产品方案.docx》。</footer>
@@ -220,13 +329,12 @@ function uid(){ return 's'+Date.now().toString(36)+Math.random().toString(36).sl
 /* ---------- 全局状态 ---------- */
 let sessions = LS.get('rc_sessions', []);
 let settings = Object.assign(
-  { fillers:'嗯,啊,呃,然后,就是,那个,这个,对吧,其实', speedMin:160, speedMax:300, pauseSec:2 },
+  { fillers:'嗯,啊,呃,然后,就是,那个,这个,对吧,其实', speedMin:160, speedMax:300, pauseSec:2, slideKeys:'' },
   LS.get('rc_settings', {}) || {}
 );
 let currentReportId = null;
 let currentView = 'dash';
 let bankLog = LS.get('rc_bank_log', {});
-let surveys = LS.get('rc_surveys', []);
 
 function persistSessions(){ LS.set('rc_sessions', sessions); }
 function persistSettings(){ LS.set('rc_settings', settings); }
@@ -279,8 +387,7 @@ function showView(v){
   if(v==='compare') renderCompare();
   if(v==='mentor') renderMentor();
   if(v==='bank') renderBank();
-  if(v==='survey') renderSurvey();
-  if(v==='practice') syncSetupUI();
+  if(v==='practice'){ syncSetupUI(); renderPracticeTop(); }
 }
 
 /* ================================================================
@@ -288,31 +395,46 @@ function showView(v){
 ================================================================ */
 function renderDash(){
   const el = $('#dash-body');
-  const modules = [
-    ['表现分析仪','录制 · 转写 · 语速 · 口头禅 · 停顿 · 音量 · 翻页计时 · 单次报告','本原型已可用（浏览器本地完成）','ok'],
-    ['导师协作','领域匹配 · 时间轴批注 · 真实题库与模拟追问 · 视频连线','批注界面与题库为演示版，导师侧后接','warn'],
-    ['用户调研','问卷模板 · 收集答卷 · 数据图表 · 评委预期问答','本原型已可用（浏览器本地完成）','ok'],
-    ['案例库','匿名案例沉淀，越用越准','占位，随使用积累','']
-  ];
-  const recent = sessions.slice(0,6).map(s=>{
-    const m = s.metrics||{};
-    return '<tr class="clickable" data-open="'+s.id+'"><td>'+escHtml(s.name)+'</td><td>'+new Date(s.createdAt).toLocaleString('zh-CN',{hour12:false})+'</td><td>'+fmtT(s.durationSec||0)+'</td><td>'+(m.avgSpeed||0)+' 字/分</td><td>'+(m.fillerCount||0)+' 次</td></tr>';
+  const last = sessions[0];
+  const A = last ? analyzeAll(last) : null;
+  const cmtN = sessions.reduce((a,s)=>a+((s.comments||[]).length),0);
+  const practised = Object.keys(bankLog||{}).length;
+
+  /* 1. 开场：这个系统解决什么 + 当前状态 */
+  let html = '<div class="hero"><h1>路演排练训练系统</h1>'
+    + '<p class="lead">对着摄像头完整讲一轮，系统自动测出语速、口头禅、停顿、音量和每页用时，生成能定位到具体时间点的表现报告；导师或队友可以在报告上逐条批注。录像只保存在本机。</p>'
+    + '<div class="hero-stats">'
+    + '<div class="hs"><b>'+sessions.length+'</b><span>已排练轮数</span></div>'
+    + '<div class="hs"><b class="'+(A&&A.overall!=null?gradeCls(A.overall):'')+'">'+(A&&A.overall!=null?A.overall:'—')+'</b><span>最近一次综合分</span></div>'
+    + '<div class="hs"><b>'+(practised||'—')+'</b><span>题库练过的题</span></div>'
+    + '</div></div>';
+
+  /* 2. 四个模块 */
+  const mod = (title, desc, note, btn, go)=>'<div class="mod" data-go="'+go+'" tabindex="0" role="link"><h3>'+title+'</h3><p>'+desc+'</p><div class="note">'+note+'</div><button class="mod-link">'+btn+'</button></div>';
+  html += '<div class="section-title"><h2>四个模块</h2></div><div class="mods">'
+    + mod('表现分析','对着摄像头讲一轮，系统从录像和录音里找出超时、语速、口头禅、低头念稿、语调平、漏讲等问题，并给出改法。', sessions.length?'已排练 '+sessions.length+' 轮':'还没有排练记录','开始排练','practice')
+    + mod('历史对比','把几轮排练放在一起比：综合分、肢体、声音、内容有没有进步。', sessions.length>1?'可对比 '+sessions.length+' 轮':'至少录两轮后可对比','去对比','compare')
+    + mod('导师批注','在录像的某个时间点写下意见，批注会标在报告的时间轴上。现在由你或队友添加。', cmtN?'已有 '+cmtN+' 条批注':'暂无批注','去批注','mentor')
+    + mod('追问题库','往届评委常问的问题，按赛事、领域、阶段筛选。选一道演练，沿追问链一层层答下去。', BANK.length+' 道题'+(practised?' · 练过 '+practised+' 道':''),'进入题库','bank')
+    + '</div>';
+
+  /* 5. 记录与数据 */
+  const recent = sessions.slice(0,8).map(s=>{
+    const Ax = analyzeAll(s);
+    return '<tr class="clickable" data-open="'+s.id+'"><td>'+escHtml(s.name)+'</td><td>'+new Date(s.createdAt).toLocaleString('zh-CN',{hour12:false})+'</td><td>'+fmtT(s.durationSec||0)+'</td>'
+      + '<td><b class="'+(Ax.overall!=null?gradeCls(Ax.overall):'')+'">'+(Ax.overall!=null?Ax.overall:'—')+'</b></td>'
+      + '<td>'+(buildProblems(Ax, s).filter(p=>p.sev===2).length)+' 项</td></tr>';
   }).join('');
-  el.innerHTML =
-  '<div class="card"><h1>路演排练训练系统</h1>'
-  +'<p>对着摄像头完整讲一轮，系统自动测出语速、口头禅、停顿、音量和每页用时，生成能定位到具体时间点的表现报告；再请往届获资团队在报告上逐条批注。下面是系统四个模块的当前状态：</p>'
-  +'<div class="grid g4">'+modules.map(m=>
-     '<div class="card" style="margin:0"><h3 style="margin-top:0">'+m[0]+'</h3><p class="muted" style="margin:0">'+m[1]+'</p>'+(m[3]?'<span class="badge '+m[3]+'">'+m[2]+'</span>':'<span class="badge">'+m[2]+'</span>')+'</div>').join('')
-  +'</div></div>'
-  +'<div class="card"><div class="flexbar"><h2 style="margin:0">最近的排练</h2><span class="spacer"></span><button class="btn" id="dash-backup">导出数据备份</button><button class="btn" id="dash-import">导入数据</button><button class="btn primary" id="dash-go">▶ 开始新一轮排练</button></div>'
-  +'<p class="muted" style="margin:6px 0 0">数据都存在这台电脑的浏览器里：换电脑或清理浏览器数据前，先用「导出数据备份」存一份 JSON，到新电脑上导入即可恢复（录像体积大，不含在备份里）。</p>'
-  +'<input type="file" id="dash-file" accept=".json,application/json" style="display:none">'
-  +(sessions.length ? '<table style="margin-top:10px"><thead><tr><th>演练</th><th>时间</th><th>时长</th><th>平均语速</th><th>口头禅</th></tr></thead><tbody>'+recent+'</tbody></table>'
-                   : '<div class="empty">还没有排练记录。点右上角「开始新一轮排练」，允许摄像头和麦克风，讲完第一轮就有报告了。</div>')
-  +'</div>';
-  $('#dash-go').onclick = ()=>showView('practice');
+  html += '<div class="card" style="margin-top:22px"><div class="flexbar"><h2 style="margin:0">排练记录</h2><span class="spacer"></span><button class="btn btn-mini" id="dash-backup">导出数据备份</button><button class="btn btn-mini" id="dash-import">导入数据</button></div>'
+    + '<input type="file" id="dash-file" accept=".json,application/json" style="display:none">'
+    + (sessions.length ? '<table style="margin-top:10px"><thead><tr><th>演练</th><th>时间</th><th>时长</th><th>综合分</th><th>重点问题</th></tr></thead><tbody>'+recent+'</tbody></table>'
+                       : '<div class="empty">还没有排练记录。点上方「表现分析」里的「开始排练」，允许摄像头和麦克风，讲完第一轮就有报告了。</div>')
+    + '<p class="muted" style="margin:8px 0 0">记录保存在这台电脑的浏览器里。换电脑或清理浏览器数据前，先导出一份备份，到新电脑上导入即可恢复（录像体积大，不含在备份里）。</p></div>';
+  el.innerHTML = html;
+
+  el.querySelectorAll('[data-go]').forEach(b=>{ b.onclick = ()=>showView(b.dataset.go); b.onkeydown = e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); showView(b.dataset.go); } }; });
   $('#dash-backup').onclick = ()=>{
-    const data = { app:'pitchmate', version:1, exportedAt:Date.now(), sessions, settings, bankLog, surveys };
+    const data = { app:'pitchmate', version:1, exportedAt:Date.now(), sessions, settings, bankLog };
     downloadBlob(new Blob([JSON.stringify(data)], {type:'application/json'}), 'pitchmate-backup-'+new Date().toISOString().slice(0,10)+'.json');
   };
   $('#dash-import').onclick = ()=>$('#dash-file').click();
@@ -332,10 +454,6 @@ function renderDash(){
         sessions.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
         if(d.settings){ settings = Object.assign(settings, d.settings); persistSettings(); }
         if(d.bankLog){ bankLog = Object.assign(bankLog, d.bankLog); LS.set('rc_bank_log', bankLog); }
-        if(Array.isArray(d.surveys)){
-          d.surveys.forEach(sv=>{ const i = surveys.findIndex(x=>x.id===sv.id); if(i>=0) surveys[i]=sv; else surveys.push(sv); });
-          LS.set('rc_surveys', surveys);
-        }
         persistSessions();
         alert('导入完成：新增 '+added+' 次排练，更新 '+updated+' 次。');
         renderDash();
@@ -348,6 +466,43 @@ function renderDash(){
 }
 
 /* ================================================================
+   排练页顶部：练习步骤 + 上一轮的问题图
+================================================================ */
+function renderPracticeTop(){
+  const el = $('#practice-top');
+  const last = sessions[0];
+  const A = last ? analyzeAll(last) : null;
+  const probs = A ? buildProblems(A, last) : [];
+  const bad = probs.filter(p=>p.sev===2), mid = probs.filter(p=>p.sev===1), good = probs.filter(p=>p.sev===0);
+  const hasKeys = parseSlideKeys(settings.slideKeys||'', 60).some(k=>k.length);
+  const practised = Object.keys(bankLog||{}).length;
+
+  const step = (no, title, desc, btn, act, done)=>'<div class="step"><div class="hd"><span class="no">'+no+'</span><b>'+title+'</b>'+(done?'<span class="ok">已完成</span>':'')+'</div><p>'+desc+'</p><button class="btn" data-act="'+act+'">'+btn+'</button></div>';
+  let html = '<div class="card"><h2 style="margin-bottom:10px">一轮怎么练</h2><div class="steps">'
+    + step(1,'写下每页要点','每页两三个必须讲到的词，报告据此判断有没有漏讲。','去填写','setup',hasKeys)
+    + step(2,'录一轮','对着摄像头讲完，每讲完一页按空格，结束后自动生成报告。','开始排练','setup',sessions.length>0)
+    + step(3,'看问题图','肢体、声音、内容、贴合度一张图看完，问题按严重程度排好。','看报告','report',sessions.length>0)
+    + step(4,'针对问题练','用追问题库演练评委提问，或请导师在录像上批注，再录一轮做对比。','去题库','bank',practised>0)
+    + '</div></div>';
+
+  if(A){
+    html += '<div class="card"><div class="flexbar"><h2 style="margin:0">上一轮「'+escHtml(last.name)+'」的问题</h2><span class="spacer"></span>'
+      + '<span class="muted">'+good.length+' 项良好 · '+mid.length+' 项注意 · <span style="color:var(--bad)">'+bad.length+' 项需重点解决</span></span>'
+      + '<button class="btn btn-mini" data-act="report">查看完整报告</button></div>'
+      + '<div class="pgrid"><div>'+svgRadar(radarAxes(A, last))+'</div><div class="plist">'
+      + (probs.length ? probs.slice(0,8).map(p=>problemItem(p, true)).join('') : '<p class="muted">这一轮没有发现问题。</p>')
+      + '</div></div></div>';
+  }
+  el.innerHTML = html;
+  el.querySelectorAll('[data-act]').forEach(b=>b.onclick = ()=>{
+    const act = b.dataset.act;
+    if(act==='setup'){ ($('#p-keys')).scrollIntoView({behavior:'smooth', block:'center'}); }
+    else if(act==='report'){ if(!sessions.length) return; currentReportId = sessions[0].id; showView('report'); }
+    else if(act==='bank'){ showView('bank'); }
+  });
+}
+
+/* ================================================================
    排练：设置 + 录制引擎
 ================================================================ */
 let budgetList = [];
@@ -356,6 +511,7 @@ function syncSetupUI(){
   $('#s-smin').value = settings.speedMin;
   $('#s-smax').value = settings.speedMax;
   $('#s-psec').value = settings.pauseSec;
+  $('#p-keys').value = settings.slideKeys||'';
   rebuildBudgets();
 }
 function rebuildBudgets(keep){
@@ -381,6 +537,16 @@ function saveSettingsFromUI(){
   settings.pauseSec = Math.max(1, parseFloat($('#s-psec').value)||2);
   persistSettings();
 }
+function parseSlideKeys(text, pages){
+  const lines = String(text||'').split(/\r?\n/);
+  const out = [];
+  for(let i=0;i<pages;i++){
+    const line = lines[i]||'';
+    const body = line.replace(/^\s*第?\s*\d+\s*页?\s*[:：.、-]?\s*/,'');
+    out.push(body.split(/[\/,，、;；\s]+/).map(w=>w.trim()).filter(w=>w.length>=1 && w.length<=12));
+  }
+  return out;
+}
 
 /* 录制引擎状态 */
 const R = { recording:false, stream:null, ac:null, analyser:null, recorder:null, chunks:[],
@@ -389,9 +555,69 @@ const R = { recording:false, stream:null, ac:null, analyser:null, recorder:null,
 
 function elapsed(){ return (Date.now()-R.clock0)/1000; }
 
+/* 麦克风打不开时，按原因给出对应的处理办法 */
+function micErrText(e){
+  const n = (e && e.name) || '';
+  if(n==='NotFoundError' || n==='DevicesNotFoundError') return '没有检测到麦克风设备。请插上或打开麦克风后重试。';
+  if(n==='NotAllowedError' || n==='SecurityError' || n==='PermissionDeniedError') return '麦克风权限被拒绝。点地址栏左侧的锁形（或摄像头）图标，把“麦克风”设为允许；如果是直接打开本地文件，浏览器每次都会询问，请点“允许”。';
+  return '无法使用麦克风（'+(n||'未知错误')+'）。关闭其他正在使用麦克风的程序后重试。';
+}
+/* 排练前的设备检查：摄像头麦克风 / 实时转写，逐项给出结论 */
+async function checkDevices(){
+  const box = $('#dev-check'); box.style.display='grid';
+  box.innerHTML = '<div class="dc busy">正在检查，浏览器若弹出权限询问请点“允许”……</div>';
+  const rows = [];
+  const row = (cls, msg)=>rows.push('<div class="dc '+cls+'">'+escHtml(msg)+'</div>');
+  if(window.self!==window.top){
+    row('bad', '当前是 WorkBuddy 的内嵌预览窗口，浏览器不允许在这里使用麦克风和摄像头，所以在这里永远无法开始排练。');
+    row('bad', '请改用 Chrome 打开网页文件：在访达里进入 WorkBuddy/2026-12-21-15-48-52/roadshow-trainer 文件夹，双击 index.html。');
+    box.innerHTML = rows.join(''); return;
+  }
+  try{
+    const st = await navigator.mediaDevices.getUserMedia({ video:true, audio:true });
+    st.getTracks().forEach(t=>t.stop());
+    row('ok', '摄像头和麦克风：已就绪。');
+  }catch(e1){
+    try{
+      const st = await navigator.mediaDevices.getUserMedia({ audio:true });
+      st.getTracks().forEach(t=>t.stop());
+      row('ok', '麦克风：已就绪。');
+      row('bad', '摄像头：未开启，本次将只录音，不做肢体分析。需要的话在地址栏左侧的权限图标里把“摄像头”设为允许。');
+    }catch(e2){ row('bad', '麦克风：'+micErrText(e2)); }
+  }
+  const ASR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!ASR){ row('bad', '实时转写：当前浏览器不支持，请改用 Chrome 或 Edge 打开。'); }
+  else{
+    const r = new ASR(); r.lang='zh-CN'; r.interimResults=true;
+    const res = await new Promise(done=>{
+      const fin = v=>{ clearTimeout(tm); r.onend=r.onerror=r.onstart=null; try{ r.abort(); }catch(_){} done(v); };
+      const tm = setTimeout(()=>fin('timeout'), 6000);
+      r.onstart = ()=>fin('start');
+      r.onerror = e=>fin(e.error||'error');
+      try{ r.start(); }catch(_){ fin('error'); }
+    });
+    if(res==='start') row('ok', '实时转写：已就绪。开始排练后对着麦克风说话，下方会出现文字。');
+    else if(res==='not-allowed' || res==='service-not-allowed') row('bad', '实时转写：浏览器拒绝了语音识别。点地址栏左侧的权限图标，把“麦克风”设为允许后重新检查。');
+    else if(res==='network') row('bad', '实时转写：连不上识别服务。实时转写需要联网，请检查网络或代理后重新检查；不联网时其余功能仍可用。');
+    else if(res==='audio-capture') row('bad', '实时转写：麦克风没有采集到声音。请检查麦克风是否被其他程序占用。');
+    else row('bad', '实时转写：没有启动（'+res+'）。请用 Chrome 打开网页后重新检查。');
+  }
+  box.innerHTML = rows.join('');
+}
+$('#btn-check').onclick = checkDevices;
+$('#top-start').onclick = ()=>showView('practice');
+
 async function startRecording(){
+  if(window.self!==window.top){
+    $('#dev-check').style.display='grid';
+    $('#dev-check').innerHTML = '<div class="dc bad">当前是 WorkBuddy 的内嵌预览窗口，浏览器不允许在这里使用麦克风和摄像头。请用 Chrome 打开网页文件后再排练：在访达里进入 WorkBuddy/2026-12-21-15-48-52/roadshow-trainer 文件夹，双击 index.html。</div>';
+    $('#dev-check').scrollIntoView({behavior:'smooth', block:'center'});
+    return;
+  }
   saveSettingsFromUI();
   const name = $('#p-name').value.trim() || ('排练 ' + new Date().toLocaleString('zh-CN',{hour12:false}));
+  settings.slideKeys = $('#p-keys').value; persistSettings();
+  const slideKeys = parseSlideKeys(settings.slideKeys, Math.max(1, parseInt($('#p-pages').value)||10));
   let stream = null, hasVideo = true;
   try{
     stream = await navigator.mediaDevices.getUserMedia({ video:{width:{ideal:640},height:{ideal:480}}, audio:true });
@@ -400,15 +626,16 @@ async function startRecording(){
       stream = await navigator.mediaDevices.getUserMedia({ audio:true });
       hasVideo = false;
     }catch(e2){
-      alert('无法访问麦克风。请在浏览器地址栏的权限设置里允许麦克风后重试。');
+      alert(micErrText(e2));
       return;
     }
   }
   R.recording = true; R.stream = stream; R.chunks = [];
   R.sess = { id:uid(), name, createdAt:Date.now(), limitMin:parseFloat($('#p-limit').value)||8,
              budgets:budgetList.slice(), transcript:[], pageMarks:[], pauses:[], volume:[],
+             pitch:[], slideKeys,
              comments:[], hasVideo, degraded:false };
-  R.clock0 = Date.now(); R.silenceStart = null; R.volSec = {t:Math.floor(0), sum:0, n:0};
+  R.clock0 = Date.now(); R.silenceStart = null; R.volSec = {t:0, sum:0, n:0}; R.pitSec = {t:0, sum:0, n:0};
 
   /* 视频预览 */
   const v = $('#live-video');
@@ -419,7 +646,7 @@ async function startRecording(){
   try{
     R.ac = new (window.AudioContext||window.webkitAudioContext)();
     const src = R.ac.createMediaStreamSource(stream);
-    R.analyser = R.ac.createAnalyser(); R.analyser.fftSize = 512;
+    R.analyser = R.ac.createAnalyser(); R.analyser.fftSize = 2048;
     src.connect(R.analyser);
   }catch(e){ R.analyser = null; }
 
@@ -467,15 +694,23 @@ function startASR(){
       } else { interim += res[0].transcript; }
     }
     if(interim && R.pendingStart==null) R.pendingStart = elapsed();
+    if(R.asrOK===true){ R.asrOK = 'ok'; $('#live-asrnote').innerHTML = '<div class="banner info" style="padding:6px 10px">实时转写正常：你说的话会显示在下方。</div>'; }
     $('#live-interim').textContent = interim;
   };
-  r.onerror = e=>{
-    if(e.error==='not-allowed' || e.error==='service-not-allowed'){
-      R.sess.degraded = true; R.asrOK = false;
-      $('#live-asrnote').innerHTML = '<div class="banner warn">转写权限被拒绝，本次降级：仅记录计时、音量与停顿。</div>';
-    }
+  const asrFail = msg=>{
+    R.asrOK = false; R.sess.degraded = true;
+    $('#live-asrnote').innerHTML = '<div class="banner warn">'+msg+' 本次其余功能（计时、翻页、停顿、声音）不受影响。</div>';
   };
-  r.onend = ()=>{ if(R.recording){ try{ r.start(); }catch(_){} } };
+  r.onerror = e=>{
+    const code = e.error || '';
+    if(code==='no-speech' || code==='aborted') return;
+    R.asrErrors = (R.asrErrors||0) + 1;
+    if(code==='not-allowed' || code==='service-not-allowed') asrFail('浏览器拒绝了语音识别，本次没有转写。点地址栏左侧的权限图标，把“麦克风”设为允许。');
+    else if(code==='network') asrFail('连不上识别服务，本次没有转写。实时转写需要联网，请检查网络或代理后重新开始。');
+    else if(code==='audio-capture') asrFail('麦克风没有采集到声音，本次没有转写。请检查麦克风是否被其他程序占用。');
+    else if(R.asrErrors>=3) asrFail('转写多次中断，本次已停止转写。');
+  };
+  r.onend = ()=>{ if(R.recording && R.asrOK!==false){ try{ r.start(); }catch(_){} } };
   try{ r.start(); }catch(_){}
   R.asr = r;
 }
@@ -491,6 +726,34 @@ function currentRMS(){
   R.analyser.getByteTimeDomainData(buf);
   let sum=0; for(let i=0;i<buf.length;i++){ const x=(buf[i]-128)/128; sum+=x*x; }
   return Math.sqrt(sum/buf.length);
+}
+/* 音高（基频 F0）：用自相关法估计，单位 Hz；静音或判断不稳时返回 null */
+function currentPitch(){
+  if(!R.analyser || !R.ac) return null;
+  const n = R.analyser.fftSize, b = R.pbuf || (R.pbuf = new Float32Array(n));
+  R.analyser.getFloatTimeDomainData(b);
+  const sr = R.ac.sampleRate;
+  let e0 = 0; for(let i=0;i<n;i++) e0 += b[i]*b[i];
+  if(e0/n < 0.00025) return null;
+  const minLag = Math.floor(sr/450), maxLag = Math.min(Math.floor(sr/75), n>>1);
+  const E = R.pE || (R.pE = new Float64Array(n+1));
+  E[0]=0; for(let i=0;i<n;i++) E[i+1] = E[i] + b[i]*b[i];
+  const acf = new Float32Array(maxLag+1);
+  let best=0;
+  for(let lag=minLag; lag<=maxLag; lag++){
+    let s=0; const m=n-lag;
+    for(let i=0;i<m;i++) s += b[i]*b[i+lag];
+    const v = acf[lag] = s/Math.sqrt((E[m]-E[0])*(E[n]-E[lag]) + 1e-12);
+    if(v>best) best=v;
+  }
+  if(best<0.55) return null;
+  /* 取第一个足够高的相关峰作为基频周期，避免把两个周期当成一个周期（音高被算低八度） */
+  let bestLag = 0;
+  for(let lag=minLag+1; lag<maxLag; lag++){
+    if(acf[lag]>=best*0.85 && acf[lag]>=acf[lag-1] && acf[lag]>=acf[lag+1]){ bestLag = lag; break; }
+  }
+  if(!bestLag) return null;
+  return sr/bestLag;
 }
 function tick(){
   if(!R.recording) return;
@@ -514,6 +777,16 @@ function tick(){
     R.volSec.sum += rms; R.volSec.n++;
     if(R.volSec.n>=4){ /* 0.2s 一次，凑够约 0.8s 就记一个样本 */
       R.sess.volume.push({t:sec, rms:+(R.volSec.sum/R.volSec.n).toFixed(3)});
+    }
+    if(rms >= 0.015){
+      const f0 = currentPitch();
+      if(f0!=null){
+        if(!R.pitSec || R.pitSec.t!==sec){
+          if(R.pitSec && R.pitSec.n>=2) R.sess.pitch.push({t:R.pitSec.t, f0:Math.round(R.pitSec.sum/R.pitSec.n)});
+          R.pitSec = {t:sec, sum:0, n:0};
+        }
+        R.pitSec.sum += f0; R.pitSec.n++;
+      }
     }
     const th = 0.015;
     if(rms < th){
@@ -563,6 +836,7 @@ async function stopRecording(){
     const dur = t - R.silenceStart;
     if(dur >= settings.pauseSec) sess.pauses.push({t0:+R.silenceStart.toFixed(1), dur:+dur.toFixed(1)});
   }
+  if(R.pitSec && R.pitSec.n>=2) sess.pitch.push({t:R.pitSec.t, f0:Math.round(R.pitSec.sum/R.pitSec.n)});
   if(R.asr){ try{ R.asr.onend=null; R.asr.stop(); }catch(_){} }
   if(R.recorder && R.recorder.state!=='inactive'){
     await new Promise(res=>{
@@ -651,8 +925,9 @@ async function renderReport(){
   const m = sess.metrics || (sess.metrics = computeMetrics(sess));
   const sel = '<div class="card" style="padding:10px 14px"><div class="flexbar"><label class="muted" style="margin:0">查看：</label><select id="rp-sel" style="max-width:420px">'
     + sessions.map(s=>'<option value="'+s.id+'"'+(s.id===sess.id?' selected':'')+'>'+escHtml(s.name)+'（'+new Date(s.createdAt).toLocaleDateString('zh-CN')+'）</option>').join('')
-    + '</select><span class="spacer"></span><button class="btn btn-mini" id="rp-ren">✏️ 重命名</button><button class="btn btn-mini" id="rp-exp">📄 导出报告</button><button class="btn btn-mini" id="rp-re">🔁 依据修正重算</button><button class="btn btn-mini" id="rp-del">🗑 删除本次</button></div></div>';
+    + '</select><span class="spacer"></span><button class="btn btn-mini" id="rp-ren">重命名</button><button class="btn btn-mini" id="rp-exp">导出报告</button><button class="btn btn-mini" id="rp-re">依据修正重算</button><button class="btn btn-mini" id="rp-del">删除本次</button></div></div>';
   el.innerHTML = sel + await reportHTML(sess);
+  if(sess.hasVideo && sess.hasRecording && !sess.pose && !sess.poseFailed && !sess.poseRunning) runPoseAnalysis(sess);
   $('#rp-sel').onchange = e=>{ currentReportId = e.target.value; renderReport(); };
   $('#rp-re').onclick = ()=>{
     sess.metrics = computeMetrics(sess); persistSessions(); renderReport();
@@ -712,8 +987,9 @@ async function reportHTML(sess){
     + '<div class="tagline">'+markersOnLine(sess, true)+'</div>'
     + '<div class="muted" style="margin-top:24px">▲ 时间轴：红=口头禅，橙=长停顿，蓝=导师批注（可到「导师批注」页添加）</div>'
     + '</div>'
+    + comprehensiveHTML(sess, false)
     + '<div class="card">'+videoBlock+charts+'</div>'
-    + '<div class="card"><h2>改法建议（规则生成，供参考）</h2><ul class="tight">'+tips.map(t=>'<li>'+t+'</li>').join('')+'</ul>'
+    + '<div class="card"><h2>时间与语速建议（规则生成，供参考）</h2><ul class="tight">'+tips.map(t=>'<li>'+t+'</li>').join('')+'</ul>'
     + '<p class="muted">正式版：导师（往届获资团队）会在报告上按时间点逐条批注，判断哪些是致命问题并给出改法。</p></div>'
     + '<div class="card"><h2>转写全文（可点文字修正，然后点顶部「依据修正重算」）</h2><div id="rp-tr">'
     + (sess.transcript.length ? sess.transcript.map((s,i)=>'<div class="seg" contenteditable="true" data-seg="'+i+'"><span class="t">'+fmtT(s.t0)+'</span>'+escHtml(s.text)+'</div>').join('') : '<div class="empty">无转写内容</div>')
@@ -761,7 +1037,7 @@ function pageUsageHTML(sess){
     const maxBar = Math.max(...(sess.budgets||[60]), ...marks.slice(1).map((x,j)=>x-(marks[j]||0)) || [60]);
     const wPct = Math.min(100, used/Math.max(used,budget||0,1)*100);
     rows.push('<tr><td>第 '+(i+1)+' 页</td><td>'+fmtT(marks[i])+' – '+fmtT(marks[i+1])+'</td>'
-      +'<td><div style="background:#eef0f4;border-radius:6px;height:14px;min-width:120px"><i style="display:block;height:14px;border-radius:6px;width:'+wPct+'%;background:'+(cls==='bad'?'var(--bad)':(cls==='warn'?'#f4c37a':'#8fc9f2'))+'"></i></div></td>'
+      +'<td><div style="background:#eef0f4;border-radius:3px;height:14px;min-width:120px"><i style="display:block;height:14px;border-radius:3px;width:'+wPct+'%;background:'+(cls==='bad'?'var(--bad)':(cls==='warn'?'#f4c37a':'#8fc9f2'))+'"></i></div></td>'
       +'<td><b>'+fmtT(used)+'</b>'+(budget?' / 预算 '+fmtT(budget):' / 未设预算')+'</td>'
       +'<td>'+(diff==null?'—':(diff>0?'+':'−')+fmtT(Math.abs(diff)))+'</td>'
       +'<td>'+(diff==null?'<span class="badge">超出预设页数</span>':(diff>0?'<span class="badge '+(cls==='bad'?'bad':'warn')+'">超出</span>':'<span class="badge ok">节余</span>'))+'</td></tr>');
@@ -818,7 +1094,6 @@ function buildTips(sess, m){
   const longP = (m.pauses||[]).filter(p=>p.dur>=4).length;
   if(longP) tips.push('有 '+longP+' 次 ≥4 秒的停顿，回看对应片段，判断是忘词还是思考，忘词处把过渡句写进讲稿。');
   if((sess.pauses||[]).length===0 && dur>60) tips.push('几乎没有停顿：注意留出重点之间的呼吸间隔，评委需要反应时间。');
-  tips.push('视觉分析（低头念稿、眼神游离）按方案排第三步之后上线，当前报告不含。');
   return tips;
 }
 function overPages(sess){
@@ -851,6 +1126,670 @@ function bindReportEvents(sess){
     const s = e.target.closest('[data-seek]');
     if(s && v){ v.currentTime = Math.max(0, +s.dataset.seek); v.play().catch(()=>{}); }
   };
+  const retry = $('#report-body').querySelector('[data-pose-retry]');
+  if(retry) retry.onclick = ()=>{ sess.poseFailed = null; delete sess.pose; persistSessions(); renderReport(); };
+  const root = $('#report-body');
+  root.querySelectorAll('.pf').forEach(cb=>cb.onchange = ()=>{
+    const show = Array.from(root.querySelectorAll('.pf')).filter(x=>x.checked).map(x=>x.value);
+    root.querySelectorAll('#prob-list .prob').forEach(d=>{ d.style.display = show.indexOf(d.dataset.sev)>=0 ? '' : 'none'; });
+  });
+}
+
+/* ================================================================
+   综合分析：肢体语言 / 声音语气 / 演讲内容 / 内容贴合度
+================================================================ */
+const median = a=>{ if(!a.length) return 0; const s=a.slice().sort((x,y)=>x-y); const m=s.length>>1; return s.length%2 ? s[m] : (s[m-1]+s[m])/2; };
+const quantile = (a,q)=>{ if(!a.length) return 0; const s=a.slice().sort((x,y)=>x-y); return s[Math.min(s.length-1, Math.floor(q*s.length))]; };
+const mean = a=>a.length ? a.reduce((x,y)=>x+y,0)/a.length : 0;
+const pctOf = (a,b)=> b ? Math.round(a/b*100) : 0;
+
+/* ---------- 姿态识别（MediaPipe，按需加载；失败可重试） ---------- */
+let poseLM = null, poseLoading = null;
+async function loadPoseLandmarker(){
+  if(poseLM) return poseLM;
+  if(poseLoading) return poseLoading;
+  poseLoading = (async ()=>{
+    let lastErr = null;
+    const runtimes = [
+      { js:'./vendor/vision_bundle.mjs', wasm:'./vendor/wasm' },
+      { js:'https://registry.npmmirror.com/@mediapipe/tasks-vision/0.10.14/files/vision_bundle.mjs', wasm:'https://registry.npmmirror.com/@mediapipe/tasks-vision/0.10.14/files/wasm' },
+      { js:'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs', wasm:'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm' }
+    ];
+    const models = ['./pose_landmarker_lite.task',
+      'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task'];
+    for(const rt of runtimes){
+      try{
+        const vision = await import(rt.js);
+        const fileset = await vision.FilesetResolver.forVisionTasks(rt.wasm);
+        for(const m of models){
+          for(const delegate of ['GPU','CPU']){
+            try{
+              poseLM = await vision.PoseLandmarker.createFromOptions(fileset, {
+                baseOptions:{ modelAssetPath:m, delegate }, runningMode:'VIDEO', numPoses:1,
+                minPoseDetectionConfidence:0.5, minPosePresenceConfidence:0.5, minTrackingConfidence:0.5 });
+              return poseLM;
+            }catch(e){ lastErr = e; }
+          }
+        }
+      }catch(e){ lastErr = e; }
+    }
+    throw lastErr || new Error('组件加载失败');
+  })();
+  try{ return await poseLoading; } finally{ poseLoading = null; }
+}
+/* 把一帧的 33 个关键点压成几个无量纲指标（都以躯干长度为单位，不受离镜头远近影响） */
+function packPose(p, ar){
+  const X = i=>p[i].x*ar, Y = i=>p[i].y;
+  const vis = i=>(p[i].visibility==null?1:p[i].visibility);
+  const mid = (a,b)=>({x:(X(a)+X(b))/2, y:(Y(a)+Y(b))/2});
+  const sh = mid(11,12), hp = mid(23,24), ear = mid(7,8), eye = mid(2,5), mouth = mid(9,10);
+  const torso = Math.hypot(sh.x-hp.x, sh.y-hp.y);
+  if(torso < 0.04) return null;
+  const R3 = v=>+v.toFixed(3);
+  const ang = (a,b)=>Math.abs(Math.atan2(Y(b)-Y(a), X(b)-X(a)))*180/Math.PI;
+  const hand = i=> vis(i)>0.5 ? R3((sh.y-Y(i))/torso) : null;
+  const handX = i=> vis(i)>0.5 ? R3((X(i)-sh.x)/torso) : null;
+  return {
+    fo: R3(Math.hypot(eye.x-mouth.x, eye.y-mouth.y)/torso),   /* 眼到嘴的纵向距离：低头时变短 */
+    torso: R3(torso),
+    ht: R3(ang(2,5)>90 ? 180-ang(2,5) : ang(2,5)),               /* 头的左右歪斜角度 */
+    st: R3(ang(11,12)>90 ? 180-ang(11,12) : ang(11,12)),         /* 两肩连线的倾斜角度 */
+    wl: hand(15), wr: hand(16), wxl: handX(15), wxr: handX(16),  /* 手腕相对肩的高度 / 横向位置 */
+    sw: R3(Math.hypot(X(11)-X(12), Y(11)-Y(12))/torso),
+    ew: R3(Math.hypot(X(2)-X(5), Y(2)-Y(5))/torso),               /* 两眼间距：脸转开时变短 */
+    mx: R3(sh.x), ln: R3((sh.x-hp.x)/torso)
+  };
+}
+const POSE_STATES = {
+  high:{label:'手高过肩', color:'#7c3aed'},
+  both:{label:'双手在胸前做手势', color:'#0e9f6e'},
+  one:{label:'单手做手势', color:'#3b9efd'},
+  low:{label:'双手垂在身体两侧', color:'#f0a6a6'},
+  hidden:{label:'双手不在画面里', color:'#c9ced6'},
+  crossed:{label:'双臂交叉', color:'#dc2626'},
+  hip:{label:'双手叉腰', color:'#d97706'},
+  none:{label:'未识别到人', color:'#4b5563'}
+};
+function poseState(l){
+  const L = l.wl, Rr = l.wr;
+  const raised = h=>h!=null && h > -0.6;
+  if(L!=null && Rr!=null && L>-0.6 && L<0.15 && Rr>-0.6 && Rr<0.15 && l.wxl>0.12 && l.wxr<-0.12) return 'crossed';
+  if(L!=null && Rr!=null && L<-0.7 && L>-1.3 && Rr<-0.7 && Rr>-1.3 && Math.abs(l.wxl)>0.22 && Math.abs(l.wxr)>0.22) return 'hip';
+  if((L!=null && L>0.2) || (Rr!=null && Rr>0.2)) return 'high';
+  if(raised(L) && raised(Rr)) return 'both';
+  if(raised(L) || raised(Rr)) return 'one';
+  if(L==null && Rr==null) return 'hidden';
+  return 'low';
+}
+async function runPoseAnalysis(sess){
+  if(!sess.hasVideo || !sess.hasRecording){ sess.poseFailed = '本次没有录像，无法分析肢体动作'; return; }
+  if(sess.poseRunning || sess.pose || sess.poseFailed) return;
+  sess.poseRunning = true;
+  const say = s=>{ const el = document.getElementById('pose-status'); if(el) el.textContent = s; };
+  try{
+    say('正在加载肢体识别组件（首次使用需要联网下载，约十几秒）…');
+    const lm = await loadPoseLandmarker();
+    const blob = await loadVideo(sess.id);
+    if(!blob) throw new Error('找不到本次录像');
+    const url = URL.createObjectURL(blob);
+    const v = document.createElement('video');
+    v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = url;
+    await new Promise((res,rej)=>{ v.onloadedmetadata=res; v.onerror=()=>rej(new Error('录像无法读取')); });
+    let dur = sess.durationSec || 0;
+    if(!isFinite(v.duration)){
+      await new Promise(res=>{ v.onseeked = res; v.currentTime = 1e101; });
+      if(isFinite(v.duration) && v.duration>0) dur = Math.min(dur||v.duration, v.duration);
+    }
+    if(!(dur>2)) throw new Error('录像时长异常');
+    const seek = t=>new Promise(res=>{ const h=()=>{ v.removeEventListener('seeked',h); res(); }; v.addEventListener('seeked',h); v.currentTime = t; });
+    const step = Math.max(0.5, Math.ceil(dur/900*2)/2);
+    const ar = (v.videoWidth||4)/(v.videoHeight||3);
+    const frames = [];
+    let last = performance.now();
+    for(let t=0; t<dur; t+=step){
+      await seek(t);
+      let res = null;
+      try{ last = Math.max(last+1, performance.now()); res = lm.detectForVideo(v, last); }catch(e){ res = null; }
+      const l = res && res.landmarks && res.landmarks[0] ? packPose(res.landmarks[0], ar) : null;
+      frames.push({ t:+t.toFixed(1), l });
+      if(frames.length%24===0) say('正在逐帧分析肢体动作… '+Math.min(99, Math.round(t/dur*100))+'%');
+    }
+    URL.revokeObjectURL(url);
+    const okN = frames.filter(f=>f.l).length;
+    if(okN < frames.length*0.3){
+      sess.pose = { step, frames, at:Date.now(), poor:true };
+      sess.poseFailed = null;
+    } else {
+      sess.pose = { step, frames, at:Date.now() };
+      sess.poseFailed = null;
+    }
+  }catch(e){
+    sess.poseFailed = '肢体分析没有完成：' + (e && e.message ? String(e.message).slice(0,120) : '未知原因') + '。可以点右侧按钮重试（需要联网）。';
+  }
+  sess.poseRunning = false;
+  persistSessions();
+  if(currentView==='report' && currentReportId===sess.id) renderReport();
+}
+/* 由逐帧指标汇总出姿态分布、低头时段、晃动等 */
+function analyzeBody(sess){
+  const P = sess.pose; if(!P || !P.frames.length) return null;
+  const F = P.frames, dur = sess.durationSec||0;
+  const okF = F.filter(f=>f.l);
+  if(!okF.length) return { empty:true, frames:F, step:P.step, dur };
+  const col = k=>okF.map(f=>f.l[k]).filter(v=>v!=null && isFinite(v));
+  const foMax = quantile(col('fo'), 0.9), ewMax = quantile(col('ew'), 0.9);
+  const torso = median(col('torso'));
+  const cnt = {}, n = okF.length;
+  let headDown=0, tilt=0, shTilt=0, away=0, lean=0;
+  const hdEvents = []; let hdStart = null;
+  const mxs = [];
+  F.forEach(f=>{
+    const l = f.l; if(!l) return;
+    const s = poseState(l); cnt[s] = (cnt[s]||0)+1;
+    const down = foMax>0 && l.fo < 0.82*foMax;
+    if(down){ headDown++; if(hdStart==null) hdStart = f.t; }
+    else if(hdStart!=null){ if(f.t-hdStart>=1.5) hdEvents.push({t0:hdStart, t1:f.t}); hdStart=null; }
+    if(l.ht>8) tilt++;
+    if(l.st>7) shTilt++;
+    if(ewMax>0 && l.ew < 0.62*ewMax) away++;
+    if(Math.abs(l.ln)>0.18) lean++;
+    mxs.push(l.mx);
+  });
+  if(hdStart!=null && dur-hdStart>=1.5) hdEvents.push({t0:hdStart, t1:+dur.toFixed(1)});
+  /* 晃动：肩部中点横向位置减去慢速均值后的摆幅 */
+  const mu = mean(mxs); let swing=0, stds=0;
+  if(torso>0 && mxs.length>8){
+    const sw = mxs.map((x,i)=>{ const a=Math.max(0,i-4), b=Math.min(mxs.length,i+5); return (x-mean(mxs.slice(a,b)))/torso; });
+    stds = Math.sqrt(mean(sw.map(x=>x*x)));
+    let side = 0;
+    sw.forEach(x=>{ if(x>0.06){ if(side<0) swing++; side=1; } else if(x<-0.06){ if(side>0) swing++; side=-1; } });
+  }
+  const p = k=>pctOf(cnt[k]||0, n);
+  const hdPct = pctOf(headDown, n);
+  const gesture = p('both')+p('one')+p('high');
+  const score = Math.max(30, Math.min(98, Math.round(
+    70
+    + (gesture>=30 && gesture<=85 ? 12 : (gesture<30 ? -(30-gesture)*0.5 : -5))
+    - Math.min(15, (p('crossed')+p('hip'))*0.3)
+    - (hdPct>30?20:(hdPct>15?10:0))
+    - (pctOf(tilt,n)>30?6:0) - (pctOf(shTilt,n)>40?6:0) - (stds>0.08?8:(stds>0.045?4:0))
+    - (pctOf(away,n)>30?8:0)
+    - (P.poor?15:0)
+  )));
+  return { frames:F, step:P.step, dur, n, cnt, p, gesture, hdPct, hdEvents,
+           tiltPct:pctOf(tilt,n), shTiltPct:pctOf(shTilt,n), awayPct:pctOf(away,n), leanPct:pctOf(lean,n),
+           swayStd:+stds.toFixed(3), swingPerMin: dur>0 ? +(swing/dur*60).toFixed(1) : 0,
+           torso:+torso.toFixed(3), foMax:+foMax.toFixed(3), poor:!!P.poor, score };
+}
+
+/* ---------- 声音与语气 ---------- */
+function analyzeVoice(sess){
+  const raw = (sess.pitch||[]).filter(x=>x.f0>60 && x.f0<500);
+  if(raw.length < 10) return { ok:false };
+  const med0 = median(raw.map(x=>x.f0));
+  const P = raw.filter(x=>x.f0 > med0/2.2 && x.f0 < med0*2.2);   /* 去掉倍频误判 */
+  const f = P.map(x=>x.f0);
+  const meanF = mean(f), sd = Math.sqrt(mean(f.map(v=>(v-meanF)*(v-meanF))));
+  const cv = sd/meanF;
+  const range = 12*Math.log2(quantile(f,0.9)/quantile(f,0.1));
+  const V = (sess.volume||[]).filter(v=>v.rms>0.012);
+  const vmed = median(V.map(v=>v.rms));
+  const vm = mean(V.map(v=>v.rms));
+  const vcv = vm ? Math.sqrt(mean(V.map(v=>(v.rms-vm)*(v.rms-vm))))/vm : 0;
+  const dur = sess.durationSec||0;
+  const third = k=>P.filter(x=>x.t>=k*dur/3 && x.t<(k+1)*dur/3).map(x=>x.f0);
+  const f1 = median(third(0)), f3 = median(third(2));
+  const v1 = V.filter(v=>v.t<dur/2).map(v=>v.rms), v2 = V.filter(v=>v.t>=dur/2).map(v=>v.rms);
+  const drift = f1 ? (f3-f1)/f1 : 0;
+  const vDrift = mean(v1) ? (mean(v2)-mean(v1))/mean(v1) : 0;
+  /* 重点句（含数字或要点词）有没有语气强调 */
+  const keySegs = (sess.transcript||[]).filter(s=>isKeySentence(s.text, sess));
+  let emph = 0;
+  keySegs.forEach(s=>{
+    const fs = P.filter(x=>x.t>=s.t0 && x.t<=s.t1).map(x=>x.f0);
+    const vs = V.filter(x=>x.t>=s.t0 && x.t<=s.t1).map(x=>x.rms);
+    if((fs.length && mean(fs) > meanF*1.06) || (vs.length && mean(vs) > vmed*1.25)) emph++;
+  });
+  const emphRate = keySegs.length ? emph/keySegs.length : null;
+  const flat = cv < 0.085 || range < 3;
+  const score = Math.max(30, Math.min(98, Math.round(80
+    - (flat?20:(cv<0.11?8:0)) - (drift<-0.08?8:0) - (vDrift<-0.35?5:0)
+    - (emphRate!=null && emphRate<0.4 ? 10 : 0))));
+  return { ok:true, P, meanF:Math.round(meanF), cv:+cv.toFixed(3), range:+range.toFixed(1),
+           vcv:+vcv.toFixed(2), drift:+drift.toFixed(3), vDrift:+vDrift.toFixed(2),
+           keyN:keySegs.length, emphRate:emphRate==null?null:+emphRate.toFixed(2), flat, score };
+}
+function isKeySentence(text, sess){
+  if(/\d/.test(text)) return true;
+  return (sess.slideKeys||[]).some(keys=>(keys||[]).some(k=>k && text.includes(k)));
+}
+
+/* ---------- 演讲内容 ---------- */
+const RE_HEDGE = /可能|大概|也许|应该|差不多|好像|似乎|估计|基本上|我觉得|一般来说|据说|好像是/g;
+const RE_VAGUE = /很多|一些|不少|比较|非常|特别|各种|一定的|某种|差不多|大概/g;
+const RE_STRONG = /最|第一|唯一|领先|独创|颠覆|填补|完全|彻底/g;
+const RE_TRANS = /首先|其次|然后|接下来|最后|因此|所以|但是|不过|另外|另一方面|也就是说|比如|例如|换句话说/g;
+const RE_NUM = /\d+(?:\.\d+)?(?:\s*(?:%|％|万|亿|元|块|人|家|个|倍|年|月|天|分钟|小时|秒))?|[一二三四五六七八九十百千万亿两]+(?:成|万|亿|倍|年|个月|元|块|人|家|个)/g;
+function analyzeContent(sess){
+  const tr = sess.transcript||[];
+  const text = tr.map(s=>s.text).join('');
+  const n = text.length;
+  if(n < 20) return { ok:false, chars:n };
+  const per100 = k=>+(k/n*100).toFixed(2);
+  const cnt = re=>{ re.lastIndex=0; return (text.match(re)||[]).length; };
+  const hedges = cnt(RE_HEDGE), vague = cnt(RE_VAGUE), strong = cnt(RE_STRONG), trans = cnt(RE_TRANS), nums = cnt(RE_NUM);
+  const clean = text.replace(/[\s，。、！？!?；;：:“”"']/g,'');
+  const grams = {}, pos = {}; let tot=0;
+  for(let i=0;i+4<=clean.length;i++){ const g=clean.slice(i,i+4); if(/嗯|啊|呃/.test(g)) continue; if(!grams[g]){ grams[g]=0; pos[g]=[]; } grams[g]++; pos[g].push(i); tot++; }
+  const repeats = [];
+  Object.keys(grams).filter(g=>grams[g]>=3).sort((a,b)=>grams[b]-grams[a] || a.localeCompare(b)).forEach(g=>{
+    if(repeats.length>=4) return;
+    /* 同一处反复出现的长句只算一条：出现位置和已选片段重叠（相距 12 字以内）就跳过 */
+    const near = r=>pos[g].some(i=>pos[r.g].some(j=>Math.abs(i-j)<12));
+    if(repeats.some(near)) return;
+    repeats.push({g, c:grams[g]});
+  });
+  const uniq = Object.keys(grams).length;
+  const segLens = tr.map(s=>s.text.length);
+  const longSegs = segLens.filter(l=>l>50).length;
+  const first = text.slice(0, Math.min(n, 60)), last = text.slice(-60);
+  const hasOpen = /大家好|各位|评委|老师|我是|我们是|我代表|来自/.test(first);
+  const hasClose = /谢谢|感谢|以上就是|我的汇报|我的介绍|汇报完毕|欢迎/.test(last);
+  const first60 = tr.filter(s=>s.t0<45).map(s=>s.text).join('');
+  const last45 = tr.filter(s=>s.t1>(sess.durationSec||0)-45).map(s=>s.text).join('');
+  const hasOpen2 = /大家好|各位|评委|老师|我是|我们是|我代表|来自/.test(first60);
+  const hasClose2 = /谢谢|感谢|以上就是|我的汇报|我的介绍|汇报完毕|欢迎/.test(last45);
+  const score = Math.max(30, Math.min(98, Math.round(80
+    - (per100(nums)<0.4?8:0) - (per100(hedges)>1.2?10:(per100(hedges)>0.7?5:0)) - (per100(vague)>2.5?5:0)
+    - (repeats.length?Math.min(8, repeats.length*3):0) - (hasOpen2?0:4) - (hasClose2?0:4)
+    - (longSegs>segLens.length*0.3?4:0))));
+  return { ok:true, chars:n, hedges, vague, strong, trans, nums, hPer100:per100(hedges), vPer100:per100(vague), nPer100:per100(nums),
+           repeats, diversity: tot?+(uniq/tot).toFixed(2):0, avgSeg: Math.round(mean(segLens)), longSegs, segN:segLens.length,
+           hasOpen:hasOpen2, hasClose:hasClose2, score };
+}
+
+/* ---------- 内容贴合度：讲到没讲到你为每页写的要点 ---------- */
+function pageSpans(sess){
+  const marks = [0].concat(sess.pageMarks||[], [sess.durationSec||0]);
+  const out = [];
+  for(let i=0;i<marks.length-1;i++) out.push({i, t0:marks[i], t1:marks[i+1]});
+  return out;
+}
+function textBetween(sess, t0, t1){
+  return (sess.transcript||[]).filter(s=>s.t1>t0+0.3 && s.t0<t1-0.3).map(s=>s.text).join('');
+}
+function analyzeAlignment(sess){
+  const keys = (sess.slideKeys||[]).map(k=>(k||[]).filter(Boolean));
+  if(!keys.some(k=>k.length)) return { ok:false, pages:[] };
+  const spans = pageSpans(sess);
+  if(spans.length<2) return { ok:false, pages:[], noFlip:true };
+  const pages = spans.map((sp, i)=>{
+    const text = textBetween(sess, sp.t0, sp.t1);
+    const own = keys[i]||[];
+    const hit = own.filter(k=>text.includes(k));
+    const stray = [];
+    keys.forEach((ks,j)=>{ if(j!==i) ks.forEach(k=>{ if(text.includes(k)) stray.push({k, page:j+1}); }); });
+    const cov = own.length ? hit.length/own.length : null;
+    return { page:i+1, t0:sp.t0, t1:sp.t1, own, hit, stray, cov, chars:text.length };
+  });
+  const scored = pages.filter(p=>p.cov!=null);
+  const cov = scored.length ? mean(scored.map(p=>p.cov)) : 0;
+  const missingPages = pages.filter(p=>p.cov!=null && p.cov<0.5).map(p=>p.page);
+  const strayPages = pages.filter(p=>p.stray.length>=2 || (p.cov!=null && p.cov<0.34 && p.stray.length>=1));
+  const score = Math.max(30, Math.min(98, Math.round(Math.min(1, cov*1.15)*100 - Math.min(12, strayPages.length*4))));
+  return { ok:true, pages, cov:+cov.toFixed(2), missingPages, strayPages, score };
+}
+
+/* ---------- 综合评分与解读 ---------- */
+function analyzeAll(sess){
+  const m = sess.metrics || computeMetrics(sess);
+  const dur = sess.durationSec||0, total=(sess.limitMin||8)*60;
+  const body = analyzeBody(sess);
+  const voice = analyzeVoice(sess);
+  const content = analyzeContent(sess);
+  const align = analyzeAlignment(sess);
+  let basic = 100;
+  if(dur>total) basic -= 20; else if(dur<total*0.6) basic -= 6;
+  if(m.avgSpeed>settings.speedMax || (m.avgSpeed && m.avgSpeed<settings.speedMin)) basic -= 10;
+  if(m.fillersPerMin>6) basic -= 10;
+  basic -= Math.min(10, (m.pauses||[]).filter(p=>p.dur>=4).length*2);
+  basic = Math.max(30, basic);
+  const parts = [];
+  if(body && !body.empty) parts.push([body.score, 0.28]);
+  if(voice.ok) parts.push([voice.score, 0.24]);
+  if(content.ok) parts.push([content.score, 0.24]);
+  if(align.ok) parts.push([align.score, 0.12]);
+  parts.push([basic, 0.12]);
+  const wsum = parts.reduce((a,p)=>a+p[1],0);
+  const overall = parts.length>=3 ? Math.round(parts.reduce((a,p)=>a+p[0]*p[1],0)/wsum) : null;
+  return { body, voice, content, align, basic, overall, m, dur, total };
+}
+function gradeCls(s){ return s>=75?'st0':(s>=55?'st1':'st2'); }
+function gradeWord(s){ return s>=75?'良好':(s>=55?'有提升空间':'需要重点练习'); }
+
+/* ---------- 报告里的综合分析区 ---------- */
+function reading(cls, text){ return '<div class="reading '+cls+'">'+text+'</div>'; }
+function poseBarSVG(body, dur){
+  const W=860, H=34, pl=0, pr=0;
+  const X = t=> pl + (t/Math.max(dur,1))*(W-pl-pr);
+  let rects='', prev=null, start=0;
+  const flush = (st,t1)=>{ if(st){ rects += '<rect x="'+X(start).toFixed(1)+'" y="4" width="'+Math.max(1,(X(t1)-X(start))).toFixed(1)+'" height="22" rx="2" fill="'+(POSE_STATES[st]?POSE_STATES[st].color:'#4b5563')+'" data-seek="'+start+'" style="cursor:pointer"><title>'+fmtT(start)+'–'+fmtT(t1)+' · '+(POSE_STATES[st]?POSE_STATES[st].label:st)+'</title></rect>'; } };
+  body.frames.forEach(f=>{
+    const st = f.l ? poseState(f.l) : 'none';
+    if(st!==prev){ if(prev!=null) flush(prev, f.t); prev = st; start = f.t; }
+  });
+  if(prev!=null) flush(prev, dur);
+  return '<svg class="posebar" viewBox="0 0 '+W+' '+H+'" role="img">'+rects+'</svg>';
+}
+function svgPitch(sess, dur, body){
+  const P = (sess.pitch||[]).filter(x=>x.f0>60 && x.f0<500);
+  if(!P.length) return '';
+  const W=860, H=170, pl=44, pr=10, pt=12, pb=24;
+  const X = t=> pl + (t/Math.max(dur,1))*(W-pl-pr);
+  const fmin = Math.max(60, quantile(P.map(x=>x.f0),0.02)-15), fmax = Math.min(520, quantile(P.map(x=>x.f0),0.98)+25);
+  const Y = v=> H-pb - (Math.min(Math.max(v,fmin),fmax)-fmin)/(fmax-fmin)*(H-pt-pb);
+  const med = median(P.map(x=>x.f0));
+  let g='';
+  for(let v=Math.ceil(fmin/50)*50; v<=fmax; v+=50){ g += '<line x1="'+pl+'" y1="'+Y(v)+'" x2="'+(W-pr)+'" y2="'+Y(v)+'" stroke="#eceff3"/><text x="'+(pl-6)+'" y="'+(Y(v)+4)+'" text-anchor="end" font-size="10" fill="#9aa2af">'+v+'</text>'; }
+  let xt=''; const step=Math.max(30, Math.ceil(dur/14/30)*30);
+  for(let t=0;t<=dur;t+=step){ xt += '<text x="'+X(t)+'" y="'+(H-6)+'" text-anchor="middle" font-size="10" fill="#9aa2af">'+fmtT(t)+'</text>'; }
+  let bands='';
+  if(body && !body.empty) (body.hdEvents||[]).forEach(e=>{ bands += '<rect x="'+X(e.t0).toFixed(1)+'" y="'+pt+'" width="'+Math.max(1,X(e.t1)-X(e.t0)).toFixed(1)+'" height="'+(H-pt-pb)+'" fill="#fde2e2" data-seek="'+e.t0+'" style="cursor:pointer"><title>'+fmtT(e.t0)+'–'+fmtT(e.t1)+' 低头</title></rect>'; });
+  const line = '<polyline fill="none" stroke="#8b5cf6" stroke-width="1.6" points="'+P.map(x=>X(x.t).toFixed(1)+','+Y(x.f0).toFixed(1)).join(' ')+'"/>';
+  const ml = '<line x1="'+pl+'" y1="'+Y(med)+'" x2="'+(W-pr)+'" y2="'+Y(med)+'" stroke="#9aa2af" stroke-dasharray="4 4"/><text x="'+(W-pr)+'" y="'+(Y(med)-4)+'" text-anchor="end" font-size="10" fill="#6b7280">你的中位音高 '+Math.round(med)+' Hz</text>';
+  return '<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img">'+bands+g+xt+line+ml+'</svg>';
+}
+function comprehensiveHTML(sess, staticMode){
+  const A = analyzeAll(sess);
+  const dur = A.dur;
+  const sub = (name, score, note) => score==null ? '' : '<div class="sub"><b class="'+gradeCls(score)+'">'+score+'</b><span>'+name+(note?'<br>'+note:'')+'</span></div>';
+  let html = '<div class="card"><h2 style="margin-bottom:2px">综合表现分析</h2>'
+    + '<div class="scorebox"><div class="score"><b class="'+(A.overall==null?'':gradeCls(A.overall))+'">'+(A.overall==null?'—':A.overall)+'</b><span>综合分<br>'+(A.overall==null?'数据项不足，无法打分':gradeWord(A.overall))+'</span></div><div class="subscores">'
+    + sub('肢体与台风', A.body && !A.body.empty ? A.body.score : null, A.body && A.body.empty ? '未识别到人' : '')
+    + sub('声音与语气', A.voice.ok ? A.voice.score : null, A.voice.ok ? '' : '音高数据不足')
+    + sub('内容表达', A.content.ok ? A.content.score : null, A.content.ok ? '' : '转写字数不足')
+    + sub('内容贴合度', A.align.ok ? A.align.score : null, A.align.ok ? '' : (A.align.noFlip?'没有翻页标记':'未填每页要点'))
+    + sub('时间与语速', A.basic, '')
+    + '</div></div>'
+    + '<p class="muted">分数由规则计算，用来和自己前后几次比，不是绝对标准。点带下划线的时间可跳到录像对应位置。</p>';
+
+  /* --- 肢体 --- */
+  html += '<h3 style="margin-top:18px">一、肢体语言</h3>';
+  const B = A.body;
+  if(!sess.hasVideo || !sess.hasRecording){
+    html += '<div class="banner info">本次没有录像，肢体语言未分析。</div>';
+  } else if(sess.poseRunning || (!B && !sess.poseFailed)){
+    html += '<div id="pose-status">准备开始肢体分析…</div>';
+  } else if(sess.poseFailed){
+    html += '<div class="banner warn">'+escHtml(sess.poseFailed)+'</div>'+(staticMode?'':'<button class="btn btn-mini" data-pose-retry>重新分析肢体</button>');
+  } else if(B && B.empty){
+    html += '<div class="banner warn">录像里没有稳定识别到人。请让上半身完整出现在画面里，光线充足，离镜头一到两米。</div>';
+  } else if(B){
+    const order = ['both','one','high','low','hidden','crossed','hip','none'];
+    html += poseBarSVG(B, dur)
+      + '<div class="legend">' + order.filter(k=>B.p(k)>0).map(k=>'<span><i style="background:'+POSE_STATES[k].color+'"></i>'+POSE_STATES[k].label+' '+B.p(k)+'%</span>').join('') + '</div>';
+    if(B.poor) html += '<div class="banner warn">只有不到一半的帧识别到了人，下面的比例仅供参考。</div>';
+    const hd = B.hdEvents||[];
+    if(hd.length){
+      html += reading('bad', '低头时段占 <b>'+B.hdPct+'%</b>（共 '+hd.length+' 段）：'+hd.slice(0,6).map(e=>'<span class="clickseek" data-seek="'+e.t0+'">'+fmtT(e.t0)+'</span>').join('、')+(hd.length>6?' 等':'')+'。低头通常意味着在看稿，评委接收到的是“对内容还不熟”，眼神接触也在这个时候断掉。');
+    } else html += reading('ok', '几乎没有低头时段，全程视线基本朝向镜头，这一点做得好。');
+    const gest = B.gesture;
+    if(gest>=30 && gest<=85) html += reading('ok', '有 '+gest+'% 的时间双手在胸前自然做手势。这是开放、自信的信号，说明你在“讲”，而不是在“背”。');
+    else if(gest<30) html += reading('warn', '做手势的时间只占 '+gest+'%，其余时间手垂着或不在画面里（'+B.p('low')+'% 垂下，'+B.p('hidden')+'% 不在画面）。在评委看来这容易显得拘谨、对内容不够确信。');
+    else html += reading('warn', '几乎全程都在做手势（'+gest+'%），动作太多会分散注意力，重点处的手势反而不再突出。');
+    if(B.p('high')>15) html += reading('warn', '手高过肩的动作占 '+B.p('high')+'%，有感染力，但持续太多显得用力过猛。');
+    if(B.p('crossed')>=5) html += reading('bad', '双臂交叉占 '+B.p('crossed')+'%。这是典型的防御姿态，传递的信号是“我在守，不在讲”，也拉开了和评委的距离。');
+    if(B.p('hip')>=5) html += reading('warn', '双手叉腰占 '+B.p('hip')+'%，容易显得随意或带对抗感。');
+    if(B.tiltPct>30) html += reading('warn', '头向一侧歪的时间占 '+B.tiltPct+'%，长期歪头会显得不够笃定。');
+    if(B.shTiltPct>40) html += reading('warn', '两肩不平的时间占 '+B.shTiltPct+'%，常见于紧张时不自觉耸起一侧肩，回看录像确认一下站姿。');
+    if(B.swayStd>0.08) html += reading('warn', '身体重心左右来回移动比较明显（每分钟约 '+Math.round(B.swingPerMin)+' 次换边），会让观众感觉到紧张。');
+    if(B.awayPct>30) html += reading('warn', '脸转离镜头的时间占 '+B.awayPct+'%，眼神接触不足。');
+    if(B.torso && B.torso<0.35) html += reading('warn', '你在画面里偏小（上半身高度不到画面三分之一），肢体细节识别不够准，下次离镜头近一些。');
+  }
+
+  /* --- 声音 --- */
+  html += '<h3 style="margin-top:18px">二、声音与语气</h3>';
+  const Vc = A.voice;
+  if(!Vc.ok){
+    html += '<div class="banner info">本次没有采到足够的音高数据（时长太短或麦克风音量过低），声音起伏未分析。</div>';
+  } else {
+    html += svgPitch(sess, dur, B && !B.empty ? B : null);
+    if(B && !B.empty && (B.hdEvents||[]).length) html += '<p class="muted" style="margin-top:-6px">曲线是你每秒的音高（Hz），虚线是中位音高，红色竖带是低头时段。</p>';
+    else html += '<p class="muted" style="margin-top:-6px">曲线是你每秒的音高（Hz），虚线是中位音高。</p>';
+    const kv = [];
+    kv.push(['中位音高', Math.round(median(Vc.P.map(x=>x.f0)))+' Hz']);
+    kv.push(['音高起伏（高低差）', Vc.range+' 个半音' + (Vc.flat ? '（偏平）' : (Vc.range>6?'（丰富）':'（正常）'))]);
+    kv.push(['音高波动系数', Vc.cv + (Vc.cv<0.085?'（像在念，不像在讲）':'')]);
+    kv.push(['后半段音高变化', (Vc.drift>=0?'+':'−')+Math.abs(Math.round(Vc.drift*100))+'%' + (Vc.drift<-0.08?'（明显下沉）':'')]);
+    kv.push(['后半段音量变化', (Vc.vDrift>=0?'+':'−')+Math.abs(Math.round(Vc.vDrift*100))+'%' + (Vc.vDrift<-0.35?'（越讲越小声）':'')]);
+    if(Vc.emphRate!=null) kv.push(['重点句有语气强调的比例', Math.round(Vc.emphRate*100)+'%（'+Vc.keyN+' 句含数字或要点的句子）']);
+    kv.push(['音量稳定度', Vc.vcv>0.6?'起伏较大':'较稳定']);
+    html += '<div class="kvgrid">' + kv.map(([k,v])=>'<div class="kv"><span>'+k+'</span><b>'+v+'</b></div>').join('') + '</div>';
+    if(Vc.flat) html += reading('warn', '整段音高变化很小，听起来像在同一条线上念字。评委很难从声音判断哪里是重点。练法：每页挑一句话，刻意抬高音调或者放慢并加重，形成对比。');
+    else html += reading('ok', '音高有自然的起伏（高低差 '+Vc.range+' 个半音），听感不单调。');
+    if(Vc.drift<-0.08) html += reading('warn', '后半段音高比前半段低了 '+Math.abs(Math.round(Vc.drift*100))+'%，常见于体力下降或者对后半段内容信心不足。');
+    if(Vc.vDrift<-0.35) html += reading('warn', '后半段音量比前半段小了 '+Math.abs(Math.round(Vc.vDrift*100))+'%，后排评委可能听不清结尾，而结尾恰恰是收束重点的时候。');
+    if(Vc.emphRate!=null){
+      if(Vc.emphRate<0.4) html += reading('warn', '含数字和要点的 '+Vc.keyN+' 句里，只有 '+Math.round(Vc.emphRate*100)+'% 在音调或音量上有强调。数据和结论是评委最想记住的，讲到它们时要有意识地加重。');
+      else html += reading('ok', '含数字和要点的句子里有 '+Math.round(Vc.emphRate*100)+'% 带语气强调，重点处声音跟上了内容。');
+    }
+  }
+
+  /* --- 内容贴合 --- */
+  html += '<h3 style="margin-top:18px">三、内容贴合度</h3>';
+  const Al = A.align;
+  if(!Al.ok){
+    html += '<div class="banner info">'+(Al.noFlip ? '本次没有按空格键标记翻页，无法按页对照。' : '排练前没有填写“每页要点”，这一项未分析。填了之后，系统会核对每一页该讲的词是否讲到、有没有串到别的页。')+'</div>';
+  } else {
+    const rows = Al.pages.map(p=>{
+      const cov = p.cov==null ? null : Math.round(p.cov*100);
+      const cls = cov==null ? 'zero' : (cov===0?'zero':(cov<50?'low':''));
+      const miss = p.own.filter(k=>!p.hit.includes(k));
+      return '<tr><td>第 '+p.page+' 页</td><td><span class="clickseek" data-seek="'+p.t0+'">'+fmtT(p.t0)+'</span></td>'
+        + '<td><span class="covbar"><i class="'+cls+'" style="width:'+(cov||0)+'%"></i></span>'+(cov==null?'未写要点':cov+'%')+'</td>'
+        + '<td>'+(p.own.length?p.own.map(k=>'<span class="badge '+(p.hit.includes(k)?'ok':'bad')+'">'+escHtml(k)+'</span>').join(''):'—')+'</td>'
+        + '<td>'+(p.stray.length?p.stray.map(s=>'<span class="badge warn">第'+s.page+'页的“'+escHtml(s.k)+'”</span>').join(''):'')+'</td></tr>';
+    }).join('');
+    html += '<table><thead><tr><th>页</th><th>开始</th><th>要点命中</th><th>本页要点（绿=讲到，红=漏讲）</th><th>串到了别页的要点</th></tr></thead><tbody>'+rows+'</tbody></table>';
+    if(Al.missingPages.length) html += reading('bad', '第 '+Al.missingPages.join('、')+' 页有一半以上的要点没讲。要么是漏了，要么是讲的时候没用你写的关键词，回看对应片段确认。');
+    if(Al.strayPages.length) html += reading('warn', '第 '+Al.strayPages.map(p=>p.page).join('、')+' 页讲到了属于其他页的内容，顺序和 PPT 对不上，评委会觉得结构混乱。');
+    if(!Al.missingPages.length && !Al.strayPages.length) html += reading('ok', '每页要点都讲到了，顺序也和 PPT 一致，整体贴合度 '+Math.round(Al.cov*100)+'%。');
+  }
+
+  /* --- 内容 --- */
+  html += '<h3 style="margin-top:18px">四、演讲内容</h3>';
+  const C = A.content;
+  if(!C.ok){
+    html += '<div class="banner info">转写字数太少，内容未分析。</div>';
+  } else {
+    const kv = [
+      ['转写字数 / 平均每段', C.chars+' 字 / '+C.avgSeg+' 字'],
+      ['具体数据（数字出现）', C.nums+' 处，每百字 '+C.nPer100+' 处'],
+      ['留有余地的说法', C.hedges+' 处，每百字 '+C.hPer100+' 处'],
+      ['模糊量词（很多、一些等）', C.vague+' 处'],
+      ['强断言（最、第一、唯一等）', C.strong+' 处'],
+      ['衔接词（首先、因此等）', C.trans+' 处'],
+      ['开场自我介绍', C.hasOpen?'有':'未检测到'],
+      ['收尾致谢', C.hasClose?'有':'未检测到']
+    ];
+    html += '<div class="kvgrid">' + kv.map(([k,v])=>'<div class="kv"><span>'+k+'</span><b>'+v+'</b></div>').join('') + '</div>';
+    if(C.nPer100<0.4) html += reading('warn', '每百字只有 '+C.nPer100+' 处数字。路演里数据和结论同样重要，把“很多用户”换成“1200 名用户”这类具体说法。');
+    else html += reading('ok', '内容里有 '+C.nums+' 处具体数字，数据支撑充分。');
+    if(C.hPer100>1.2) html += reading('bad', '“可能、应该、大概”这类留余地的说法每百字 '+C.hPer100+' 处，密度偏高，听感是“自己也不确定”。能确定的地方去掉这些词，不确定的地方用数据代替。');
+    else if(C.hPer100>0.7) html += reading('warn', '留余地的说法每百字 '+C.hPer100+' 处，略多，注意在关键结论句里去掉。');
+    if(C.strong>=3 && C.nPer100<0.4) html += reading('warn', '用了 '+C.strong+' 处“最、第一、唯一”这样的强断言，但数字很少。强断言没有数据托底，最容易招来追问。');
+    if(C.repeats.length) html += reading('warn', '反复出现的表达：'+C.repeats.map(r=>'“'+escHtml(r.g)+'”×'+r.c).join('、')+'。同一种说法重复太多会显得词汇单一，换几种说法。');
+    if(!C.hasOpen) html += reading('warn', '开头没有检测到自我介绍或问候。开场先说清你是谁、代表哪个团队，评委需要这个信息。');
+    if(!C.hasClose) html += reading('warn', '结尾没有检测到致谢或收束句。最后一句要明确告诉评委“讲完了”，再停一拍。');
+  }
+
+  /* --- 问题图 --- */
+  const probs = buildProblems(A, sess);
+  const nBad = probs.filter(p=>p.sev===2).length, nMid = probs.filter(p=>p.sev===1).length, nGood = probs.filter(p=>p.sev===0).length;
+  html += '<h3 style="margin-top:18px">五、问题图</h3>'
+    + '<p class="muted">图形越往外越饱满说明这项越好，凹进去的地方就是弱项。右侧每条问题的数字都能在上方各节找到依据。</p>'
+    + '<div class="pgrid"><div>'+svgRadar(radarAxes(A, sess))
+    + '<div class="plegend"><span><i style="background:var(--bad)"></i>红色：需重点解决</span><span><i style="background:var(--warn)"></i>橙色：需要注意</span><span><i style="background:var(--ok)"></i>绿色：做得好</span></div></div>'
+    + '<div><div class="sevfilter"><span>显示：</span>'
+    + '<label><input type="checkbox" class="pf" value="2" checked>需重点解决（'+nBad+'）</label>'
+    + '<label><input type="checkbox" class="pf" value="1" checked>需要注意（'+nMid+'）</label>'
+    + '<label><input type="checkbox" class="pf" value="0">做得好的（'+nGood+'）</label></div>'
+    + '<div id="prob-list" class="plist">'+probs.map(p=>problemItem(p, true)).join('')+'</div></div></div>';
+
+  /* --- 下一步 --- */
+  const tips = comprehensiveTips(A, sess);
+  html += '<h3 style="margin-top:18px">六、下一步怎么练</h3>';
+  html += tips.length ? tips.map(t=>'<div class="tipsgrp">'+t[0]+'</div><ul class="tight" style="margin-top:2px">'+t[1].map(x=>'<li>'+x+'</li>').join('')+'</ul>').join('')
+                      : '<p class="muted">没有发现明显问题，继续保持。</p>';
+  html += '</div>';
+  return html;
+}
+/* 把一次排练拆成一条条“问题 / 做得好”的条目：sev 2=需重点解决 1=需要注意 0=做得好 */
+function buildProblems(A, sess){
+  const out = [];
+  const m = A.m, B = A.body, Vc = A.voice, C = A.content, Al = A.align;
+  const P = (sev, area, title, evidence, fix, t)=>out.push({ sev, area, title, evidence, fix:fix||'', t:t==null?null:t });
+  const D = A.dur, T = A.total;
+  if(D>T) P(2,'时间','整场超时','超了 '+fmtT(D-T)+'，第 '+overPages(sess).join('、')+' 页超出预算最多','优先压缩这几页的例子和铺垫，每页只留一个核心句。', (sess.pageMarks||[])[overPages(sess)[0]-1]);
+  else if(D<T*0.6) P(1,'时间','时长明显不足','只用了限时的 '+Math.round(D/T*100)+'%','关键页可以讲透一些，补一个例子或一组数据。');
+  else P(0,'时间','时间控制合格',fmtT(D)+' / 限时 '+fmtT(T));
+  if(m.avgSpeed){
+    if(m.avgSpeed>settings.speedMax) P(2,'语速','语速偏快',m.avgSpeed+' 字/分，参考上限 '+settings.speedMax+' 字/分','每页开头和数字前刻意停半拍，讲快的地方回看语速曲线上的红点。');
+    else if(m.avgSpeed<settings.speedMin) P(1,'语速','语速偏慢',m.avgSpeed+' 字/分，参考下限 '+settings.speedMin+' 字/分','删掉重复的解释，检查是不是在念稿。');
+    else P(0,'语速','语速适中',m.avgSpeed+' 字/分，在参考区间内');
+  }
+  if(m.totalChars>50){
+    if(m.fillersPerMin>6) P(2,'表达习惯','口头禅偏多',m.fillersPerMin+' 次/分，共 '+m.fillerCount+' 次，最多的是 '+topFillers(m.fillers,3),'想发出口头禅的时候改成停一拍。', (m.fillers||[])[0] && m.fillers[0].t);
+    else if(m.fillersPerMin>3) P(1,'表达习惯','口头禅略多',m.fillersPerMin+' 次/分，最多的是 '+topFillers(m.fillers,3),'注意在句子的衔接处，那里最容易带出来。');
+    else P(0,'表达习惯','口头禅很少','共 '+m.fillerCount+' 次');
+  }
+  const lp = (m.pauses||[]).filter(p=>p.dur>=4).sort((a,b)=>a.t0-b.t0);
+  if(lp.length) P(2,'表达习惯','有 '+lp.length+' 次 4 秒以上的卡顿','出现在 '+lp.slice(0,4).map(p=>'<span class="clickseek" data-seek="'+p.t0+'">'+fmtT(p.t0)+'</span>').join('、'),'回看这些片段，判断是忘词还是在想，把忘掉处的过渡句写进提示卡。', lp[0].t0);
+  if(B && !B.empty){
+    const hd = B.hdEvents||[];
+    if(B.hdPct>30) P(2,'肢体','低头看稿的时间过长',B.hdPct+'% 的时间在低头，共 '+hd.length+' 段','把每页要点写成不超过 20 字的提示卡放在镜头旁，练到只瞄一眼。', hd[0]&&hd[0].t0);
+    else if(B.hdPct>15) P(1,'肢体','有低头时段',B.hdPct+'% 的时间在低头，共 '+hd.length+' 段，首次在 '+fmtT(hd[0]?hd[0].t0:0),'低头时眼神接触会断掉，重点句要看着镜头说。', hd[0]&&hd[0].t0);
+    else P(0,'肢体','视线基本朝向镜头','低头时间不到 15%');
+    if(B.gesture<30) P(2,'肢体','手势太少','只有 '+B.gesture+'% 的时间在做手势，'+B.p('low')+'% 双手垂下，'+B.p('hidden')+'% 不在画面里','每页至少安排一个手势：讲“三方面”伸三根手指，讲增长手往上抬。');
+    else if(B.gesture>88) P(1,'肢体','动作过多',' '+B.gesture+'% 的时间都在做手势','重点处才动手，其余时间双手自然放松，让手势有对比。');
+    else P(0,'肢体','手势自然开放',B.gesture+'% 的时间双手在胸前做手势，显得开放、自信');
+    if(B.p('crossed')>=5) P(2,'肢体','双臂交叉',B.p('crossed')+'% 的时间双臂交叉，这是防御姿态','改成一手持提示卡、一手自然下垂，开口前深呼吸一次。');
+    if(B.p('hip')>=5) P(1,'肢体','双手叉腰',B.p('hip')+'% 的时间叉腰','容易显得随意或带对抗感，换成自然下垂或在胸前做手势。');
+    if(B.swayStd>0.08) P(2,'肢体','身体晃动明显','每分钟约 '+Math.round(B.swingPerMin)+' 次左右换边','双脚与肩同宽站定，重心放在前脚掌。');
+    if(B.shTiltPct>40) P(1,'肢体','两肩不平',B.shTiltPct+'% 的时间两肩不在同一水平','紧张时会不自觉耸一侧肩，录之前对着镜头检查站姿。');
+    if(B.tiltPct>30) P(1,'肢体','习惯性歪头',B.tiltPct+'% 的时间头偏向一侧','长期歪头显得不够笃定，回看录像确认。');
+    if(B.awayPct>30) P(1,'肢体','经常转脸离开镜头',B.awayPct+'% 的时间脸转向侧面','减少看屏幕的次数，把提示卡放到镜头旁边。');
+    if(B.poor) P(1,'肢体','画面里人太小或识别不稳','只有不到一半的帧识别到人','下次让上半身完整入镜，离镜头一到两米，光线充足。');
+  }
+  if(Vc.ok){
+    if(Vc.flat) P(2,'声音','语调平，听不出重点','音高高低差 '+Vc.range+' 个半音，波动系数 '+Vc.cv,'每页挑一句最重要的话，练三遍：正常说、放慢加重、抬高音调，选最顺的固定下来。');
+    else P(0,'声音','语调有起伏','音高高低差 '+Vc.range+' 个半音');
+    if(Vc.drift<-0.08) P(1,'声音','后半段音高下沉','比前半段低了 '+Math.abs(Math.round(Vc.drift*100))+'%','中场喝口水、挺直身体，结尾两句刻意提气。');
+    if(Vc.vDrift<-0.35) P(2,'声音','后半段越讲越小声','音量比前半段小了 '+Math.abs(Math.round(Vc.vDrift*100))+'%','结尾是收束重点的时候，最后两页要留意音量。');
+    if(Vc.emphRate!=null){
+      if(Vc.emphRate<0.4) P(2,'声音','讲到重点句没有语气强调',Vc.keyN+' 句含数字或要点的话里只有 '+Math.round(Vc.emphRate*100)+'% 有强调','讲到数字时停半拍再说，说完再停半拍。');
+      else P(0,'声音','重点句有语气强调','含数字或要点的句子里 '+Math.round(Vc.emphRate*100)+'% 带语气变化');
+    }
+  }
+  if(Al.ok){
+    if(Al.missingPages.length){
+      const p0 = Al.pages.filter(p=>Al.missingPages.includes(p.page))[0];
+      P(2,'内容','第 '+Al.missingPages.join('、')+' 页的要点漏讲','第 '+p0.page+' 页漏讲了：'+p0.own.filter(k=>!p0.hit.includes(k)).join('、'),'对着要点逐条核对讲稿，确认每条都有一句对应的话。', p0.t0);
+    }
+    if(Al.strayPages.length) P(1,'内容','内容串页','第 '+Al.strayPages.map(p=>p.page).join('、')+' 页讲到了别页的内容','把串页的内容挪回所属页，翻页时用一句过渡句衔接。', Al.strayPages[0].t0);
+    if(!Al.missingPages.length) P(0,'内容','每页要点都讲到','整体贴合度 '+Math.round(Al.cov*100)+'%'+(Al.strayPages.length?'，但有串页':'，顺序也一致'));
+  }
+  if(C.ok){
+    if(C.nPer100<0.4) P(1,'内容','缺少具体数据','每百字只有 '+C.nPer100+' 处数字','给每个结论配一个数字：用户数、增长比例、成本、时间。');
+    else P(0,'内容','有数据支撑','共 '+C.nums+' 处数字，每百字 '+C.nPer100+' 处');
+    if(C.hPer100>1.2) P(2,'内容','没底气的说法偏多','“可能、应该、大概”每百字 '+C.hPer100+' 处','能确定的地方去掉这些词，不确定的地方用数据代替。');
+    else if(C.hPer100>0.7) P(1,'内容','留余地的说法略多','每百字 '+C.hPer100+' 处','关键结论句里不要带这些词。');
+    if(C.strong>=3 && C.nPer100<0.4) P(1,'内容','强断言没有数据托底','用了 '+C.strong+' 处“最、第一、唯一”，数字却很少','强断言最容易招来追问，每一条后面补一个依据。');
+    if(C.repeats.length) P(1,'表达习惯','表达重复','反复出现：'+C.repeats.map(r=>'“'+escHtml(r.g)+'”×'+r.c).join('、'),'同一种说法换几种讲法。');
+    if(!C.hasOpen) P(1,'内容','缺少开场自我介绍','开头没有问候或介绍团队','补一句：团队名、项目名、一句话定位。');
+    if(!C.hasClose) P(1,'内容','缺少收尾','结尾没有致谢或收束句','最后一句明确说“以上就是我们的项目，谢谢各位评委”。');
+  }
+  if(!sess.hasVideo || !sess.hasRecording) P(1,'肢体','没有录像，肢体未分析','本次只录了声音','下次允许摄像头权限，肢体和台风才能被分析。');
+  return out.sort((a,b)=>b.sev-a.sev);
+}
+const SEV = { 2:{label:'需重点解决', color:'#dc2626'}, 1:{label:'需要注意', color:'#d97706'}, 0:{label:'做得好', color:'#0e9f6e'} };
+function problemItem(p, withFix){
+  const s = SEV[p.sev];
+  return '<div class="prob" data-sev="'+p.sev+'"><span class="dot" style="background:'+s.color+'"></span><div style="flex:1;min-width:0">'
+    + '<div><span class="ti">'+escHtml(p.title)+'</span> <span class="badge sev'+p.sev+'">'+s.label+'</span><span class="muted" style="margin-left:4px">'+p.area+'</span></div>'
+    + '<div class="ev">'+p.evidence+'</div>'
+    + (withFix && p.fix ? '<div class="fix">怎么改：'+p.fix+'</div>' : '')
+    + '</div></div>';
+}
+function radarAxes(A, sess){
+  const ax = [], m = A.m, B = A.body, Vc = A.voice;
+  ax.push({ label:'时间控制', score:A.basic });
+  if(m.avgSpeed){
+    const s = m.avgSpeed;
+    ax.push({ label:'语速', score: s>settings.speedMax ? Math.max(20, 100-(s-settings.speedMax)*0.5) : (s<settings.speedMin ? Math.max(20, 100-(settings.speedMin-s)*0.6) : 100) });
+  }
+  if(m.totalChars>50) ax.push({ label:'口头禅', score: Math.max(10, 100-m.fillersPerMin*9) });
+  if(B && !B.empty){
+    ax.push({ label:'肢体开放', score: Math.max(10, Math.min(100, B.gesture*1.3-(B.p('crossed')+B.p('hip'))*0.5)) });
+    ax.push({ label:'姿态稳定', score: Math.max(10, 100-B.hdPct*1.2-(B.swayStd>0.08?15:0)-(B.shTiltPct>40?8:0)-(B.tiltPct>30?5:0)-(B.poor?15:0)) });
+  }
+  if(Vc.ok){
+    ax.push({ label:'声音起伏', score: Math.max(10, 100-(Vc.flat?45:(Vc.cv<0.11?15:0))) });
+    ax.push({ label:'声音持久', score: Math.max(10, 100+Math.min(0, Vc.drift*300)+Math.min(0, Vc.vDrift*40)-(Vc.emphRate!=null&&Vc.emphRate<0.4?15:0)) });
+  }
+  if(A.content.ok) ax.push({ label:'内容底气', score:A.content.score });
+  if(A.align.ok) ax.push({ label:'内容贴合', score:A.align.score });
+  return ax.map(a=>({ label:a.label, score:Math.round(a.score) }));
+}
+function svgRadar(axes){
+  const n = axes.length; if(n<3) return '<div class="banner info">数据项还不够，画不出问题图。</div>';
+  const S = 400, c = S/2, R = 132;
+  const pt = (i, r)=>{ const a = -Math.PI/2 + i*2*Math.PI/n; return [c+r*Math.cos(a), c+r*Math.sin(a)]; };
+  let rings='';
+  [0.25,0.5,0.75,1].forEach(k=>{ rings += '<polygon points="'+axes.map((_,i)=>pt(i,R*k).map(v=>v.toFixed(1)).join(',')).join(' ')+'" fill="none" stroke="#e5e7eb"/>'; });
+  let spokes='', labels='';
+  axes.forEach((a,i)=>{
+    const [x,y] = pt(i,R), [lx,ly] = pt(i,R+18);
+    spokes += '<line x1="'+c+'" y1="'+c+'" x2="'+x.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="#eef0f4"/>';
+    const col = a.score<55?'#dc2626':(a.score<75?'#d97706':'#0e9f6e');
+    const anchor = Math.abs(lx-c)<8 ? 'middle' : (lx>c?'start':'end');
+    labels += '<text x="'+lx.toFixed(1)+'" y="'+(ly+(ly<c?-8:12)).toFixed(1)+'" text-anchor="'+anchor+'" font-size="12" fill="#374151">'+escHtml(a.label)+'</text>'
+      + '<text x="'+lx.toFixed(1)+'" y="'+(ly+(ly<c?6:26)).toFixed(1)+'" text-anchor="'+anchor+'" font-size="13" font-weight="700" fill="'+col+'">'+a.score+'</text>';
+  });
+  const poly = axes.map((a,i)=>pt(i, R*Math.max(0.05, Math.min(1, a.score/100))).map(v=>v.toFixed(1)).join(',')).join(' ');
+  const dots = axes.map((a,i)=>{ const [x,y]=pt(i,R*Math.max(0.05,Math.min(1,a.score/100))); return '<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="4" fill="'+(a.score<55?'#dc2626':(a.score<75?'#d97706':'#0e9f6e'))+'"/>'; }).join('');
+  return '<svg class="radar" viewBox="0 0 '+S+' '+S+'" role="img">'+rings+spokes+'<polygon points="'+poly+'" fill="rgba(59,91,253,.22)" stroke="#3b5bfd" stroke-width="2"/>'+dots+labels+'</svg>';
+}
+function comprehensiveTips(A, sess){
+  const out = [];
+  const B = A.body, Vc = A.voice, C = A.content, Al = A.align, m = A.m;
+  const add = (g,t)=>{ const f=out.find(x=>x[0]===g); if(f) f[1].push(t); else out.push([g,[t]]); };
+  if(B && !B.empty){
+    if(B.hdPct>15) add('肢体', '先解决低头：把每页要点写成不超过 20 字的提示卡放在镜头旁，练到只瞄一眼就能接上。');
+    if(B.gesture<30) add('肢体', '每页至少安排一个手势动作，比如讲“三方面”时伸三根手指、讲增长时手往上抬，让手动起来。');
+    if(B.p('crossed')>=5) add('肢体', '把双臂交叉改成一手持提示卡、一手自然下垂，开口前先深呼吸一次。');
+    if(B.swayStd>0.08) add('肢体', '双脚与肩同宽站定，把重心放在前脚掌，减少左右晃动。');
+    if(B.shTiltPct>40) add('肢体', '录之前对着镜头检查两肩是否水平，紧张时会有意识地把肩放下来。');
+  }
+  if(Vc.ok){
+    if(Vc.flat) add('声音', '挑出每页最重要的一句话，练三遍：第一遍正常说，第二遍放慢加重，第三遍抬高音调，选最顺的一种固定下来。');
+    if(Vc.drift<-0.08 || Vc.vDrift<-0.35) add('声音', '后半段音量和音高下滑：中场（翻到一半时）喝口水、挺直身体，结尾两句刻意提气。');
+    if(Vc.emphRate!=null && Vc.emphRate<0.4) add('声音', '讲到数字时停半拍再说，说完再停半拍，让评委反应过来这是重点。');
+  }
+  if(Al.ok){
+    if(Al.missingPages.length) add('内容', '第 '+Al.missingPages.join('、')+' 页的要点要补上：对着要点逐条核对讲稿，确认每一条都有一句对应的话。');
+    if(Al.strayPages.length) add('内容', '把串页的内容挪回它所属的那一页，翻页时用一句过渡句衔接，让结构和 PPT 对得上。');
+  }
+  if(C.ok){
+    if(C.nPer100<0.4) add('内容', '给每个结论配一个数字：用户数、增长比例、成本、时间，至少各出现一次。');
+    if(C.hPer100>1.2) add('内容', '通读讲稿，把“可能、应该、大概”圈出来，逐个决定是删掉还是换成数据。');
+    if(!C.hasOpen) add('内容', '补一句开场：团队名、项目名、一句话定位。');
+    if(!C.hasClose) add('内容', '补一句收尾：“以上就是我们的项目，谢谢各位评委。”');
+  }
+  if(m.fillersPerMin>6) add('表达习惯', '口头禅偏多（'+m.fillersPerMin+' 次/分），最高频的是 '+topFillers(m.fillers,3)+'。想说“嗯”的时候改成停一拍。');
+  if(A.dur>A.total) add('表达习惯', '整场超时 '+fmtT(A.dur-A.total)+'，优先压缩第 '+overPages(sess).join('、')+' 页。');
+  if(!out.length && B && !B.empty && B.gesture>=30 && B.hdPct<=15) add('保持', '肢体、声音和内容三项都没有明显短板，下一轮可以试着提高目标：语速稳定性和重点句的强调。');
+  return out;
 }
 
 /* ================================================================
@@ -883,6 +1822,7 @@ function buildExportHTML(sess){
     +'</div>'
     +'<div class="tagline">'+markersOnLine(sess,true)+'</div>'
     +'<div class="muted" style="margin-top:24px">时间轴：红=口头禅，橙=长停顿，蓝=批注</div></div>'
+    + comprehensiveHTML(sess, true)
     + '<div class="card">'
     + (m.windows.length?'<h3>语速曲线（10 秒滑动窗口，绿色带为参考区间）</h3>'+svgSpeed(m.windows,dur):'')
     + (sess.volume&&sess.volume.length?'<h3>音量波动（相对值）</h3>'+svgVolume(sess.volume,dur):'')
@@ -926,14 +1866,23 @@ function renderCompare(){
       ['长停顿（次）', m=>(m.pauses||[]).length, m=>(m.pauses||[]).length, ''],
       ['超时（秒）', s=>Math.max(0,Math.round((s.durationSec||0)-(s.limitMin||8)*60)), s=>Math.max(0,Math.round((s.durationSec||0)-(s.limitMin||8)*60)), 's']
     ];
-    const maxes = rows.map(r=>Math.max(...sel.map((s,i)=>r[2](ms[i], s))));
+    const As = sel.map(s=>analyzeAll(s));
+    const scoreRow = (label, pick)=>[label, (m,s,i)=>{ const v=pick(i); return v==null?'—':v; }, (m,s,i)=>pick(i)||0, ''];
+    rows.push(
+      scoreRow('综合分', i=>As[i].overall),
+      scoreRow('肢体与台风', i=>As[i].body && !As[i].body.empty ? As[i].body.score : null),
+      scoreRow('声音与语气', i=>As[i].voice.ok ? As[i].voice.score : null),
+      scoreRow('内容表达', i=>As[i].content.ok ? As[i].content.score : null),
+      scoreRow('低头时间占比（%）', i=>As[i].body && !As[i].body.empty ? As[i].body.hdPct : null)
+    );
+    const maxes = rows.map(r=>Math.max(...sel.map((s,i)=>r[2](ms[i], s, i))));
     let html = '<div class="card"><h2>'+sel.length+' 次排练对比</h2><table><thead><tr><th>指标</th>'+sel.map(s=>'<th>'+escHtml(s.name)+'</th>').join('')+'</tr></thead><tbody>';
     rows.forEach((r,ri)=>{
       html += '<tr><td>'+r[0]+'</td>'+sel.map((s,i)=>{
-        const val = r[2](ms[i], s);
+        const val = r[2](ms[i], s, i);
         const pct = maxes[ri]>0 ? Math.min(100, val/maxes[ri]*100) : 0;
         const good = (ri===1||ri===0) ? (val>0?'':'') : '';
-        return '<td><div style="display:flex;align-items:center;gap:8px"><div style="flex:1;background:#eef0f4;border-radius:6px;height:12px"><i style="display:block;height:12px;border-radius:6px;width:'+pct+'%;background:#8fb4ff"></i></div><b>'+r[1](ms[i], s)+'</b></div></td>';
+        return '<td><div style="display:flex;align-items:center;gap:8px"><div style="flex:1;background:#eef0f4;border-radius:3px;height:12px"><i style="display:block;height:12px;border-radius:3px;width:'+pct+'%;background:#8fb4ff"></i></div><b>'+r[1](ms[i], s, i)+'</b></div></td>';
       }).join('')+'</tr>';
     });
     html += '</tbody></table>';
@@ -1116,13 +2065,13 @@ const BANK = [
 function renderBank(){
   const el = $('#bank-body');
   const uniq = idx => ['全部', ...new Set(BANK.map(q=>q.tags[idx]).filter(Boolean))];
-  const opt = arr => arr.map(t=>'<option value="'+escHtml(t)+'">'+escHtml(t)+'</option>').join('');
+  const opt = (arr, label) => arr.map((t,i)=>'<option value="'+escHtml(t)+'">'+(i===0?label+'：':'')+escHtml(t)+'</option>').join('');
   el.innerHTML =
     '<div class="banner info">题库按赛事、领域、阶段打标签。正式版将按标签检索真实题目，再由大模型沿你的回答连续追问三到四层（生成内容会显式标记）；当前追问链为静态内容。</div>'
     + '<div class="card"><div class="flexbar"><h2 style="margin:0">真实追问题库</h2><span class="spacer"></span>'
-    + '<select id="bk-f0" title="赛事" style="max-width:170px">'+opt(uniq(0))+'</select>'
-    + '<select id="bk-f1" title="领域" style="max-width:170px">'+opt(uniq(1))+'</select>'
-    + '<select id="bk-f2" title="阶段" style="max-width:130px">'+opt(uniq(2))+'</select></div>'
+    + '<select id="bk-f0" title="赛事" style="max-width:170px">'+opt(uniq(0),'赛事')+'</select>'
+    + '<select id="bk-f1" title="领域" style="max-width:170px">'+opt(uniq(1),'领域')+'</select>'
+    + '<select id="bk-f2" title="阶段" style="max-width:130px">'+opt(uniq(2),'阶段')+'</select></div>'
     + '<div id="bk-list"></div></div>'
     + '<div class="card" id="bk-drill" style="display:none"><h2>模拟追问演练</h2><div id="bk-drill-body"></div></div>';
   const list = ()=>BANK.map((q,qi)=>{
@@ -1198,394 +2147,6 @@ function renderBank(){
     const ag = $('#bk-again');
     if(ag) ag.onclick = ()=>{ $('#bk-drill').style.display='none'; drill={qi:-1,step:0,answered:false}; };
   }
-}
-
-/* ================================================================
-   用户调研工具（问卷模板 / 收集 / 图表 / 预期问答）
-================================================================ */
-const SURVEY_TEMPLATES = {
-  '通用': [
-    {type:'single', text:'你目前是怎么解决这个问题的？', options:['自己动手/人工处理','用现有产品或服务','找熟人帮忙','基本不处理']},
-    {type:'scale', text:'这个问题带给你的困扰程度', min:1, max:5, label:'1 = 几乎无感，5 = 非常困扰'},
-    {type:'single', text:'你愿意为解决这个问题每月支付多少？', options:['不愿意付费','10 元以内','10–50 元','50–100 元','100 元以上']},
-    {type:'multi', text:'你选择这类产品时最看重什么？', options:['价格','效果','操作简单','口碑推荐','售后保障','品牌']},
-    {type:'scale', text:'向朋友推荐这个方案的可能性', min:0, max:10, label:'0 = 完全不会，10 = 非常愿意'},
-    {type:'text', text:'你觉得这个方案最需要改进的一点是什么？'}
-  ],
-  '消费': [
-    {type:'single', text:'你多久会遇到一次这个问题？', options:['几乎每天','每周几次','每月几次','很少']},
-    {type:'single', text:'你现在用什么产品或方式来解决？', options:['某类常见品牌产品','线下门店/服务','自己动手','暂时没有好办法']},
-    {type:'scale', text:'你对现有方案的满意程度', min:1, max:5, label:'1 = 很不满意，5 = 很满意'},
-    {type:'single', text:'你愿意为更好的方案一次性支付多少？', options:['不愿意','50 元以内','50–200 元','200–500 元','500 元以上']},
-    {type:'multi', text:'什么会让你放弃一个新产品？', options:['价格贵','效果不明显','使用麻烦','不信任品牌','身边没人用']},
-    {type:'scale', text:'看到介绍后你愿意尝试的程度', min:1, max:5, label:'1 = 不会试，5 = 马上想试'},
-    {type:'text', text:'你希望这个产品额外提供什么？'}
-  ],
-  '教育': [
-    {type:'single', text:'你的身份是？', options:['一线教师','学校管理者','家长','学生','教育机构从业者']},
-    {type:'single', text:'你所在学校或机构的规模', options:['500 人以下','500–2000 人','2000 人以上','个人/家庭']},
-    {type:'multi', text:'你目前用哪些工具处理这类教学或管理任务？', options:['通用办公软件','专用软件平台','微信群等社交工具','纸质材料','没有固定工具']},
-    {type:'scale', text:'现有做法让你耗费的精力', min:1, max:5, label:'1 = 很省心，5 = 非常耗精力'},
-    {type:'single', text:'采购这类产品通常由谁决定？', options:['学校统一采购','年级或学科组','教师个人','家长自费','其他']},
-    {type:'scale', text:'如果有一款产品能解决这个问题，你愿意推荐学校采购吗', min:1, max:5, label:'1 = 不会，5 = 一定推荐'},
-    {type:'text', text:'你最担心这类产品出现什么问题？'}
-  ],
-  '医疗健康': [
-    {type:'single', text:'你的身份是？', options:['医生/护士','医院管理者','患者或家属','健康管理从业者','其他']},
-    {type:'scale', text:'这个问题对你的影响程度', min:1, max:5, label:'1 = 影响很小，5 = 影响很大'},
-    {type:'single', text:'你现在通过什么方式应对？', options:['医院正规诊疗','自行购药或处理','健康管理服务','没有处理']},
-    {type:'multi', text:'选择健康类产品或服务时你最在意什么？', options:['专业资质','安全性','有效性','价格','隐私保护','便利性']},
-    {type:'single', text:'你愿意为该方案每月支付多少？', options:['不愿意付费','50 元以内','50–200 元','200 元以上']},
-    {type:'scale', text:'你信任这个团队提供的方案的意愿', min:1, max:5, label:'1 = 完全不信任，5 = 非常信任'},
-    {type:'text', text:'你认为这个方案需要补充哪些专业支持？'}
-  ],
-  '乡村振兴': [
-    {type:'single', text:'你的身份是？', options:['农户/种养殖户','村干部或合作社','返乡创业者','农产品采购商','其他']},
-    {type:'scale', text:'目前销售或生产环节中最棘手问题的困扰程度', min:1, max:5, label:'1 = 不太困扰，5 = 非常困扰'},
-    {type:'single', text:'你的产品主要通过什么渠道销售？', options:['本地集市或批发商','合作社统一收购','电商平台或直播','自己零售','其他']},
-    {type:'single', text:'你愿意为增加销量或收益的服务支付多少？', options:['不愿意','按销售额分成','每年 500 元以内','每年 500–2000 元','2000 元以上']},
-    {type:'multi', text:'你最希望这类服务帮你解决什么？', options:['销路','价格','物流','品牌','技术指导','资金']},
-    {type:'scale', text:'你愿意参与该项目的意愿', min:1, max:5, label:'1 = 不愿意，5 = 非常愿意'},
-    {type:'text', text:'你担心参与项目会出现什么问题？'}
-  ],
-  '硬科技': [
-    {type:'single', text:'你的身份是？', options:['企业技术负责人','企业管理者','科研人员','投资或产业人士','其他']},
-    {type:'scale', text:'现有方案在关键指标上的满足程度', min:1, max:5, label:'1 = 远不能满足，5 = 完全满足'},
-    {type:'multi', text:'采购这类技术或产品时你最看重什么？', options:['性能指标','稳定性','价格','交付周期','售后与技术支持','国产化替代']},
-    {type:'single', text:'你们的采购决策周期通常多长？', options:['1 个月内','1–3 个月','3–6 个月','半年以上']},
-    {type:'scale', text:'看到方案后你愿意进入测试或试用的程度', min:1, max:5, label:'1 = 不愿意，5 = 愿意立即试用'},
-    {type:'text', text:'你们最关心这项技术的哪项指标？'}
-  ],
-  '企业服务': [
-    {type:'single', text:'你的身份是？', options:['企业负责人','部门负责人','一线员工','IT/信息化人员','其他']},
-    {type:'single', text:'你所在公司的规模', options:['20 人以下','20–100 人','100–500 人','500 人以上']},
-    {type:'scale', text:'这个业务问题每月占用团队的时间', min:1, max:5, label:'1 = 几乎不占，5 = 占用大量时间'},
-    {type:'single', text:'你们目前用什么方式处理这项业务？', options:['人工表格处理','现有软件系统','外包给第三方','没有专门处理']},
-    {type:'single', text:'为这项需求公司每年可接受的预算', options:['暂时没有预算','1 万元以内','1–5 万元','5–20 万元','20 万元以上']},
-    {type:'multi', text:'选型企业软件时你们最看重什么？', options:['能否对接现有系统','数据安全','实施周期','价格','售后服务','成功案例']},
-    {type:'scale', text:'愿意安排一次产品演示或试用的程度', min:1, max:5, label:'1 = 不需要，5 = 希望尽快安排'},
-    {type:'text', text:'要让你们最终采购，还需要满足什么条件？'}
-  ]
-};
-const SV = { tab:'list', editing:null, fillId:null, resultId:null };
-function persistSurveys(){ LS.set('rc_surveys', surveys); }
-function getSurvey(id){ return surveys.find(s=>s.id===id); }
-function newQuestion(type){
-  if(type==='single') return {id:uid(), type, text:'新的单选题', options:['选项一','选项二','选项三']};
-  if(type==='multi')  return {id:uid(), type, text:'新的多选题', options:['选项一','选项二','选项三']};
-  if(type==='scale')  return {id:uid(), type, text:'新的量表题', min:1, max:5, label:'1 = 最低，5 = 最高'};
-  return {id:uid(), type:'text', text:'新的开放题'};
-}
-function createSurvey(name, track){
-  const tpl = SURVEY_TEMPLATES[track] || SURVEY_TEMPLATES['通用'];
-  const s = { id:uid(), name, track, createdAt:Date.now(), responses:[],
-              questions: tpl.map(q=>Object.assign({}, q, {id:uid(), options:(q.options||[]).slice()})) };
-  surveys.unshift(s); persistSurveys(); return s;
-}
-const TYPE_NAME = {single:'单选', multi:'多选', scale:'量表', text:'开放题'};
-function pct(a,b){ return b ? Math.round(a/b*100)+'%' : '0%'; }
-
-function renderSurvey(){
-  const el = $('#survey-body');
-  let html = '<div class="card" style="padding:10px 14px"><div class="flexbar"><h2 style="margin:0">用户调研工具</h2><span class="spacer"></span>'
-    + '<button class="btn btn-mini" data-svtab="list">我的问卷</button>'
-    + '<button class="btn btn-mini" data-svtab="new">新建问卷</button></div>'
-    + '<p class="muted" style="margin:6px 0 0">三步拿到能写进 PPT 的验证数据：按赛道选一份问卷模板并修改 → 发给真实用户填写（导出成问卷网页文件，或当面访谈时直接录入）→ 导入答卷，自动生成图表和评委预期问答。</p></div>';
-  if(SV.editing && getSurvey(SV.editing))        html += surveyEditorHTML(getSurvey(SV.editing));
-  else if(SV.fillId && getSurvey(SV.fillId))    html += surveyFillHTML(getSurvey(SV.fillId));
-  else if(SV.resultId && getSurvey(SV.resultId)) html += surveyResultHTML(getSurvey(SV.resultId));
-  else if(SV.tab==='new')                       html += surveyNewHTML();
-  else                                          html += surveyListHTML();
-  el.innerHTML = html;
-  bindSurvey();
-}
-function surveyListHTML(){
-  if(!surveys.length) return '<div class="card"><div class="empty">还没有问卷。点右上角「新建问卷」，选一个赛道模板开始。</div></div>';
-  return '<div class="card"><h2>我的问卷</h2><table><thead><tr><th>问卷</th><th>赛道模板</th><th>题目</th><th>回收</th><th>创建时间</th><th>操作</th></tr></thead><tbody>'
-    + surveys.map(s=>'<tr><td><b>'+escHtml(s.name)+'</b></td><td>'+escHtml(s.track)+'</td><td>'+s.questions.length+' 题</td><td>'+(s.responses||[]).length+' 份</td><td>'+new Date(s.createdAt).toLocaleDateString('zh-CN')+'</td>'
-      +'<td style="white-space:nowrap">'
-      +'<button class="btn btn-mini" data-svop="edit" data-id="'+s.id+'">编辑</button> '
-      +'<button class="btn btn-mini" data-svop="fill" data-id="'+s.id+'">录入答卷</button> '
-      +'<button class="btn btn-mini" data-svop="export" data-id="'+s.id+'">导出问卷</button> '
-      +'<button class="btn btn-mini" data-svop="import" data-id="'+s.id+'">导入答卷</button> '
-      +'<button class="btn btn-mini" data-svop="result" data-id="'+s.id+'">看结果</button> '
-      +'<button class="btn btn-mini" data-svop="del" data-id="'+s.id+'">删除</button>'
-      +'</td></tr>').join('')
-    + '</tbody></table><input type="file" id="sv-import-file" accept=".json,application/json" multiple style="display:none"></div>'
-    + '<div class="banner info">怎么发给用户：点「导出问卷」会得到一个网页文件，微信发给对方，对方双击打开、填完点提交，会得到一份答卷文件再发回给你；你点「导入答卷」把这些文件收进来即可。整个过程不需要服务器。</div>';
-}
-function surveyNewHTML(){
-  return '<div class="card"><h2>新建问卷</h2><div class="row"><div><label class="fld">问卷名称</label><input type="text" id="sv-new-name" placeholder="例如：校园二手交易需求验证（学生版）"></div>'
-    + '<div><label class="fld">赛道模板</label><select id="sv-new-track">'+Object.keys(SURVEY_TEMPLATES).map(k=>'<option>'+k+'</option>').join('')+'</select></div></div>'
-    + '<p class="muted">模板只是起点，下一步可以改题目、改选项、增删题目。</p>'
-    + '<button class="btn primary" id="sv-new-go">根据模板创建</button> <button class="btn" data-svtab="list">返回</button></div>';
-}
-function surveyEditorHTML(s){
-  const rows = s.questions.map((q,i)=>'<div class="edrow" data-qid="'+q.id+'">'
-    + '<select data-ed="type"><option value="single"'+(q.type==='single'?' selected':'')+'>单选</option><option value="multi"'+(q.type==='multi'?' selected':'')+'>多选</option><option value="scale"'+(q.type==='scale'?' selected':'')+'>量表</option><option value="text"'+(q.type==='text'?' selected':'')+'>开放题</option></select>'
-    + '<input type="text" data-ed="text" value="'+escHtml(q.text)+'" placeholder="题目">'
-    + (q.type==='scale'
-        ? '<div class="row" style="gap:6px"><input type="number" data-ed="min" value="'+q.min+'" style="width:70px" title="最低分"><input type="number" data-ed="max" value="'+q.max+'" style="width:70px" title="最高分"><input type="text" data-ed="label" value="'+escHtml(q.label||'')+'" placeholder="两端含义说明"></div>'
-        : (q.type==='text' ? '<div class="muted">开放题，受访者自由填写</div>' : '<input type="text" data-ed="options" value="'+escHtml((q.options||[]).join('，'))+'" placeholder="选项，用逗号分隔">'))
-    + '<button class="btn btn-mini" data-qdel="'+q.id+'" title="删除本题">✕</button></div>').join('');
-  return '<div class="card"><div class="flexbar"><h2 style="margin:0">编辑：'+escHtml(s.name)+'</h2><span class="spacer"></span><button class="btn primary" data-svop="list">保存并返回</button></div>'
-    + '<p class="muted">改完直接离开即可，修改会自动保存。选项用逗号分隔。</p>'
-    + '<div id="sv-rows">'+rows+'</div>'
-    + '<div style="margin-top:10px">添加题目：<button class="btn btn-mini" data-qadd="single">+ 单选</button> <button class="btn btn-mini" data-qadd="multi">+ 多选</button> <button class="btn btn-mini" data-qadd="scale">+ 量表</button> <button class="btn btn-mini" data-qadd="text">+ 开放题</button></div></div>';
-}
-function formFieldsHTML(s){
-  return s.questions.map((q,i)=>{
-    const legend = (i+1)+'. '+escHtml(q.text)+(q.label?'<span class="hint">'+escHtml(q.label)+'</span>':'');
-    if(q.type==='single') return '<fieldset class="q"><legend>'+legend+'</legend>'+q.options.map((o,j)=>'<label class="opt"><input type="radio" name="q'+i+'" value="'+j+'" required> '+escHtml(o)+'</label>').join('')+'</fieldset>';
-    if(q.type==='multi')  return '<fieldset class="q"><legend>'+legend+'</legend>'+q.options.map((o,j)=>'<label class="opt"><input type="checkbox" name="q'+i+'" value="'+j+'"> '+escHtml(o)+'</label>').join('')+'</fieldset>';
-    if(q.type==='scale'){ let r=''; for(let v=q.min; v<=q.max; v++){ r+='<label class="sc"><input type="radio" name="q'+i+'" value="'+v+'" required><span>'+v+'</span></label>'; }
-      return '<fieldset class="q"><legend>'+legend+'</legend><div class="scales">'+r+'</div></fieldset>'; }
-    return '<fieldset class="q"><legend>'+legend+'</legend><textarea name="q'+i+'" rows="3" required></textarea></fieldset>';
-  }).join('');
-}
-function readAnswers(s){
-  const answers = {};
-  s.questions.forEach((q,i)=>{
-    const els = $$('[name="q'+i+'"]');
-    if(q.type==='multi') answers[q.id] = els.filter(x=>x.checked).map(x=>+x.value);
-    else if(q.type==='single'||q.type==='scale'){ const c = els.find(x=>x.checked); answers[q.id] = c ? +c.value : null; }
-    else answers[q.id] = (els[0] ? els[0].value : '').trim();
-  });
-  return answers;
-}
-function surveyFillHTML(s){
-  return '<div class="card"><div class="flexbar"><h2 style="margin:0">录入答卷：'+escHtml(s.name)+'</h2><span class="spacer"></span><button class="btn" data-svop="list">返回</button></div>'
-    + '<p class="muted">当面访谈或电话访谈时，由你代为填写；每提交一次算一份答卷。</p>'
-    + '<form id="sv-form">'+formFieldsHTML(s)+'<button class="btn primary" type="submit">提交这份答卷</button></form></div>';
-}
-function exportSurveyHTML(s){
-  const data = JSON.stringify({surveyId:s.id, name:s.name, track:s.track, questions:s.questions}).replace(/</g,'\\u003c');
-  const css = 'body{font:14px/1.7 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#1f2937;background:#f5f7fa;margin:0}main{max-width:680px;margin:0 auto;padding:24px 16px}'
-    + '.card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:18px 20px}h1{font-size:20px;margin:0 0 6px}p.m{color:#6b7280;margin:0 0 12px}'
-    + 'fieldset{border:1px solid #e5e7eb;border-radius:10px;padding:10px 14px;margin:12px 0}legend{font-weight:600;padding:0 4px}.hint{font-weight:400;color:#6b7280;font-size:12px;margin-left:8px}'
-    + 'label.opt{display:block;padding:4px 0;cursor:pointer}label.opt input{margin-right:8px}.scales{display:flex;gap:12px;flex-wrap:wrap}label.sc{display:flex;flex-direction:column;align-items:center;font-size:12px;color:#6b7280;cursor:pointer}label.sc input{margin-bottom:2px}'
-    + 'textarea{font:inherit;width:100%;padding:8px;border:1px solid #e5e7eb;border-radius:8px;box-sizing:border-box}'
-    + 'button{font:inherit;font-size:15px;padding:10px 22px;border:0;border-radius:10px;background:#3b5bfd;color:#fff;cursor:pointer;margin-top:8px}';
-  return '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+escHtml(s.name)+'</title><style>'+css+'</style></head><body><main>'
-    + '<div class="card"><h1>'+escHtml(s.name)+'</h1><p class="m">这是一份匿名问卷，大约需要 3 分钟。提交后会生成一份答卷文件，请把它发回给你认识的同学，谢谢！</p>'
-    + '<form id="f">'+formFieldsHTML(s)+'<button type="submit">提交并生成答卷文件</button></form>'
-    + '<div id="done" style="display:none;padding:14px;background:#e6f7f0;color:#0e9f6e;border-radius:10px">答卷已生成并开始下载。请把下载到的那个文件发回给发起问卷的同学。</div></div>'
-    + '</main><script>var DATA='+data+';'
-    + 'document.getElementById("f").addEventListener("submit",function(e){e.preventDefault();var a={};DATA.questions.forEach(function(q,i){var els=[].slice.call(document.querySelectorAll("[name=q"+i+"]"));'
-    + 'if(q.type==="multi"){a[q.id]=els.filter(function(x){return x.checked}).map(function(x){return +x.value;});}'
-    + 'else if(q.type==="single"||q.type==="scale"){var c=els.filter(function(x){return x.checked})[0];a[q.id]=c?+c.value:null;}'
-    + 'else{a[q.id]=(els[0]?els[0].value:"").trim();}});'
-    + 'var p={app:"pitchmate-survey-response",surveyId:DATA.surveyId,surveyName:DATA.name,at:Date.now(),answers:a};'
-    + 'var b=new Blob([JSON.stringify(p,null,2)],{type:"application/json"});var u=URL.createObjectURL(b);var l=document.createElement("a");l.href=u;'
-    + 'l.download="答卷-"+DATA.name+"-"+new Date().toISOString().slice(0,16).replace(/[:T]/g,"-")+".json";document.body.appendChild(l);l.click();l.remove();'
-    + 'document.getElementById("f").style.display="none";document.getElementById("done").style.display="block";});'
-    + '<'+'/script></body></html>';
-}
-
-/* ---------- 统计与图表 ---------- */
-function statsFor(q, responses){
-  const vals = responses.map(r=>r.answers[q.id]).filter(v=>v!=null && v!=='' && !(Array.isArray(v)&&!v.length));
-  const n = responses.length;
-  if(q.type==='single' || q.type==='multi'){
-    const counts = (q.options||[]).map(o=>({opt:o, n:0}));
-    vals.forEach(v=>{ (Array.isArray(v)?v:[v]).forEach(j=>{ if(counts[j]) counts[j].n++; }); });
-    return {type:q.type, n, answered:vals.length, counts};
-  }
-  if(q.type==='scale'){
-    const nums = vals.map(Number); const avg = nums.length ? nums.reduce((a,b)=>a+b,0)/nums.length : 0;
-    const dist = {}; nums.forEach(v=>{ dist[v]=(dist[v]||0)+1; });
-    return {type:'scale', n, answered:nums.length, avg, dist, maxCount:dist[q.max]||0, promoters:nums.filter(v=>v>=9).length, detractors:nums.filter(v=>v<=6).length};
-  }
-  return {type:'text', n, samples:vals};
-}
-function svgBars(items, n, title){
-  const W = 680, rowH = 30, pt = 8, lw = 230, pr = 110;
-  const H = pt + items.length*rowH + 6;
-  const max = Math.max(1, ...items.map(i=>i.n));
-  const bw = W - lw - pr;
-  const rows = items.map((it,i)=>{
-    const y = pt + i*rowH; const w = Math.max(0, it.n/max*bw);
-    const label = it.label.length>15 ? it.label.slice(0,14)+'…' : it.label;
-    return '<text x="0" y="'+(y+18)+'" font-size="13" fill="#1f2937">'+escHtml(label)+'</text>'
-      + '<rect x="'+lw+'" y="'+(y+6)+'" width="'+bw+'" height="14" fill="#eef0f4" rx="4"/>'
-      + '<rect x="'+lw+'" y="'+(y+6)+'" width="'+w.toFixed(1)+'" height="14" fill="#3b5bfd" rx="4"/>'
-      + '<text x="'+(lw+bw+8)+'" y="'+(y+18)+'" font-size="12" fill="#374151">'+it.n+' 人（'+pct(it.n,n)+'）</text>';
-  }).join('');
-  return '<svg xmlns="http://www.w3.org/2000/svg" class="chart" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" style="font-family:-apple-system,PingFang SC,Microsoft YaHei,sans-serif;background:#fff">'
-    + '<title>'+escHtml(title||'')+'</title>'+rows+'</svg>';
-}
-function chartFor(q, st, n){
-  if(st.type==='single' || st.type==='multi') return svgBars(st.counts.map(c=>({label:c.opt, n:c.n})), st.answered, q.text);
-  if(st.type==='scale'){
-    const items = []; for(let v=q.min; v<=q.max; v++){ items.push({label:v+' 分', n:st.dist[v]||0}); }
-    return '<div class="muted">平均 <b>'+st.avg.toFixed(1)+'</b> 分（'+st.answered+' 人作答，'+q.min+'–'+q.max+' 分制）</div>'+svgBars(items, st.answered, q.text);
-  }
-  if(st.type==='text'){
-    return st.samples.length ? '<ul class="tight">'+st.samples.map(t=>'<li>“'+escHtml(t)+'”</li>').join('')+'</ul>' : '<div class="muted">暂无回答</div>';
-  }
-  return '';
-}
-function buildSurveyQA(s){
-  const n = (s.responses||[]).length;
-  const out = [{q:'这些数据是怎么来的？样本量多少？', a:'共回收 '+n+' 份有效问卷，模板为「'+s.track+'」赛道。上台前请补充三件事：发放时间、发放渠道（微信群、线下访谈等）、受访者是怎样筛选出来的目标用户。'}];
-  s.questions.forEach(q=>{
-    const st = statsFor(q, s.responses||[]);
-    if(st.type==='single'){
-      const top = st.counts.slice().sort((a,b)=>b.n-a.n)[0];
-      if(q.text.indexOf('支付')>=0 || q.text.indexOf('预算')>=0) out.push({q:'用户真的愿意付钱吗？', a:'受访者中 '+pct(top.n, st.answered)+' 选择“'+top.opt+'”。要说明样本是目标付费人群还是泛人群。'});
-      else out.push({q:'关于“'+q.text+'”的调查结果是什么？', a:'选择最多的是“'+top.opt+'”，占 '+pct(top.n, st.answered)+'（'+st.answered+' 人作答）。'});
-    } else if(st.type==='multi'){
-      const top3 = st.counts.slice().sort((a,b)=>b.n-a.n).slice(0,3);
-      out.push({q:'“'+q.text+'”的排名情况？', a:'排名前三：'+top3.map(c=>c.opt+' '+pct(c.n, st.answered)).join('、')+'。多选题比例按作答人数计算。'});
-    } else if(st.type==='scale'){
-      out.push({q:'“'+q.text+'”的得分情况？', a:'平均 '+st.avg.toFixed(1)+' 分，打最高分的有 '+pct(st.maxCount, st.answered)+'。'});
-      if(q.max>=10) out.push({q:'推荐意愿怎么解读？', a:'9–10 分占 '+pct(st.promoters, st.answered)+'，0–6 分占 '+pct(st.detractors, st.answered)+'。样本量小于 50 时建议直接报比例，不要说 NPS。'});
-    } else if(st.type==='text'){
-      if(st.samples.length) out.push({q:'用户原话里最典型的反馈是什么？', a: st.samples.slice(0,3).map(t=>'“'+t+'”').join('；')+'（共 '+st.samples.length+' 条开放回答）'});
-    }
-  });
-  return out;
-}
-function surveyResultHTML(s){
-  const rs = s.responses||[];
-  if(!rs.length) return '<div class="card"><h2>'+escHtml(s.name)+' · 结果</h2><div class="empty">还没有答卷。先「导出问卷」发给用户，或「录入答卷」。</div><button class="btn" data-svop="list">返回</button></div>';
-  const times = rs.map(r=>r.at).sort((a,b)=>a-b);
-  let body = '<div class="card"><div class="flexbar"><h2 style="margin:0">'+escHtml(s.name)+' · 结果</h2><span class="spacer"></span>'
-    + '<button class="btn btn-mini" data-svop="export-result" data-id="'+s.id+'">导出结果页</button><button class="btn btn-mini" data-svop="list">返回</button></div>'
-    + '<p class="muted">回收 '+rs.length+' 份 · '+new Date(times[0]).toLocaleDateString('zh-CN')+' 至 '+new Date(times[times.length-1]).toLocaleDateString('zh-CN')+' · 每张图右侧可下载成图片插入 PPT</p>';
-  s.questions.forEach((q,i)=>{
-    const st = statsFor(q, rs);
-    body += '<h3>'+(i+1)+'. '+escHtml(q.text)+(q.label?' <span class="muted">'+escHtml(q.label)+'</span>':'')+'</h3>'
-      + '<div class="flexbar" style="align-items:flex-start;gap:12px"><div style="flex:1;min-width:0" id="sv-chart-'+i+'">'+chartFor(q, st, rs.length)+'</div>'
-      + (st.type!=='text' ? '<button class="btn btn-mini" data-svop="png" data-idx="'+i+'">下载图片</button>' : '') + '</div>';
-  });
-  body += '</div>';
-  const qa = buildSurveyQA(s);
-  body += '<div class="card"><div class="flexbar"><h2 style="margin:0">评委预期问答</h2><span class="spacer"></span><button class="btn btn-mini" data-svop="copyqa">复制全部</button></div>'
-    + '<p class="muted">根据回收数据自动生成，上台前请按实际情况补充发放渠道和受访者筛选条件。</p>'
-    + qa.map(x=>'<div class="kv" style="display:block"><div><b>问：'+escHtml(x.q)+'</b></div><div>答：'+escHtml(x.a)+'</div></div>').join('')+'</div>';
-  return body;
-}
-function svgToPng(svg, filename){
-  const xml = new XMLSerializer().serializeToString(svg);
-  const img = new Image();
-  img.onload = ()=>{
-    const c = document.createElement('canvas');
-    c.width = svg.viewBox.baseVal.width*2 || 1360; c.height = svg.viewBox.baseVal.height*2 || 600;
-    const ctx = c.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,c.width,c.height);
-    ctx.drawImage(img, 0, 0, c.width, c.height);
-    c.toBlob(b=>downloadBlob(b, filename), 'image/png');
-  };
-  img.onerror = ()=>alert('图片导出失败，可以改用「导出结果页」后截图。');
-  img.src = 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(xml);
-}
-function exportSurveyResult(s){
-  const css = document.querySelector('style').textContent;
-  const rs = s.responses||[];
-  let body = '<div class="card"><h1>'+escHtml(s.name)+' · 验证数据</h1><p class="muted">回收 '+rs.length+' 份 · '+escHtml(s.track)+'赛道模板 · '+new Date().toLocaleDateString('zh-CN')+' 导出</p></div>';
-  s.questions.forEach((q,i)=>{ const st = statsFor(q, rs); body += '<div class="card"><h2>'+(i+1)+'. '+escHtml(q.text)+'</h2>'+chartFor(q, st, rs.length)+'</div>'; });
-  body += '<div class="card"><h2>评委预期问答</h2>'+buildSurveyQA(s).map(x=>'<div class="kv" style="display:block"><div><b>问：'+escHtml(x.q)+'</b></div><div>答：'+escHtml(x.a)+'</div></div>').join('')+'</div>';
-  downloadBlob(new Blob(['<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><title>'+escHtml(s.name)+' · 验证数据</title><style>'+css+'\nbody{background:#fff}</style></head><body><main style="max-width:900px;margin:0 auto;padding:24px 20px">'+body+'</main></body></html>'], {type:'text/html;charset=utf-8'}), s.name+'-验证数据.html');
-}
-
-/* ---------- 事件绑定 ---------- */
-function bindSurvey(){
-  const root = $('#survey-body');
-  root.querySelectorAll('[data-svtab]').forEach(b=>b.onclick = ()=>{ SV.tab = b.dataset.svtab; SV.editing = SV.fillId = SV.resultId = null; renderSurvey(); });
-  const go = $('#sv-new-go');
-  if(go) go.onclick = ()=>{
-    const name = $('#sv-new-name').value.trim();
-    if(!name){ alert('请先填写问卷名称。'); return; }
-    const s = createSurvey(name, $('#sv-new-track').value);
-    SV.editing = s.id; renderSurvey();
-  };
-  /* 编辑器 */
-  const rows = $('#sv-rows');
-  if(rows){
-    const s = getSurvey(SV.editing);
-    rows.addEventListener('input', e=>{
-      const row = e.target.closest('[data-qid]'); if(!row) return;
-      const q = s.questions.find(x=>x.id===row.dataset.qid); if(!q) return;
-      const k = e.target.dataset.ed;
-      if(k==='text') q.text = e.target.value;
-      else if(k==='options') q.options = e.target.value.split(/[,，]/).map(x=>x.trim()).filter(Boolean);
-      else if(k==='min') q.min = Math.min(+e.target.value||1, q.max-1);
-      else if(k==='max') q.max = Math.max(+e.target.value||5, q.min+1);
-      else if(k==='label') q.label = e.target.value;
-      persistSurveys();
-    });
-    rows.addEventListener('change', e=>{
-      if(e.target.dataset.ed!=='type') return;
-      const row = e.target.closest('[data-qid]'); const q = s.questions.find(x=>x.id===row.dataset.qid); if(!q) return;
-      const fresh = newQuestion(e.target.value); fresh.id = q.id; fresh.text = q.text;
-      s.questions[s.questions.indexOf(q)] = fresh; persistSurveys(); renderSurvey();
-    });
-    rows.querySelectorAll('[data-qdel]').forEach(b=>b.onclick = ()=>{
-      if(!confirm('删除这道题？已有答卷里对应的数据将不再统计。')) return;
-      s.questions = s.questions.filter(x=>x.id!==b.dataset.qdel); persistSurveys(); renderSurvey();
-    });
-    root.querySelectorAll('[data-qadd]').forEach(b=>b.onclick = ()=>{
-      s.questions.push(newQuestion(b.dataset.qadd)); persistSurveys(); renderSurvey();
-    });
-  }
-  /* 本页录入 */
-  const form = $('#sv-form');
-  if(form){
-    const s = getSurvey(SV.fillId);
-    form.addEventListener('submit', e=>{
-      e.preventDefault();
-      s.responses = s.responses||[]; s.responses.push({at:Date.now(), answers:readAnswers(s)}); persistSurveys();
-      if(confirm('已录入 1 份答卷（累计 '+s.responses.length+' 份）。继续录入下一份吗？')){ form.reset(); } else { SV.fillId=null; SV.resultId=s.id; renderSurvey(); }
-    });
-  }
-  /* 列表与结果页操作 */
-  root.querySelectorAll('[data-svop]').forEach(b=>b.onclick = async ()=>{
-    const op = b.dataset.svop; const id = b.dataset.id;
-    if(op==='list'){ SV.editing = SV.fillId = SV.resultId = null; SV.tab = 'list'; renderSurvey(); }
-    else if(op==='edit'){ SV.editing = id; renderSurvey(); }
-    else if(op==='fill'){ SV.fillId = id; renderSurvey(); }
-    else if(op==='result'){ SV.resultId = id; renderSurvey(); }
-    else if(op==='export'){ const s = getSurvey(id); downloadBlob(new Blob([exportSurveyHTML(s)], {type:'text/html;charset=utf-8'}), s.name+'-问卷.html'); }
-    else if(op==='del'){ const s = getSurvey(id); if(confirm('删除问卷「'+s.name+'」及其全部答卷？')){ surveys = surveys.filter(x=>x.id!==id); persistSurveys(); renderSurvey(); } }
-    else if(op==='import'){
-      const s = getSurvey(id); SV._importTarget = id;
-      let f = $('#sv-import-file');
-      if(!f){ f = document.createElement('input'); f.type='file'; f.accept='.json,application/json'; f.multiple=true; f.id='sv-import-file'; f.style.display='none'; root.appendChild(f); }
-      f.onchange = ()=>{ importResponses(getSurvey(SV._importTarget), Array.from(f.files||[])); f.value=''; };
-      f.click();
-    }
-    else if(op==='png'){
-      const s = getSurvey(SV.resultId); const i = +b.dataset.idx;
-      const svg = root.querySelector('#sv-chart-'+i+' svg');
-      if(svg) svgToPng(svg, s.name+'-第'+(i+1)+'题.png');
-    }
-    else if(op==='export-result'){ exportSurveyResult(getSurvey(SV.resultId)); }
-    else if(op==='copyqa'){
-      const txt = buildSurveyQA(getSurvey(SV.resultId)).map(x=>'问：'+x.q+'\n答：'+x.a).join('\n\n');
-      try{ await navigator.clipboard.writeText(txt); alert('已复制，可直接粘贴到 PPT 备注或文档里。'); }
-      catch(e){ alert('浏览器不允许自动复制，请手动选中文字复制。'); }
-    }
-  });
-}
-function importResponses(s, files){
-  if(!s) return;
-  let ok=0, bad=0, left=files.length;
-  const done = ()=>{ if(left) return; persistSurveys(); alert('导入完成：有效答卷 '+ok+' 份'+(bad?'，跳过 '+bad+' 个不匹配或损坏的文件':'')+'。'); renderSurvey(); };
-  if(!files.length){ done(); return; }
-  files.forEach(f=>{
-    const r = new FileReader();
-    r.onload = ()=>{
-      left--;
-      try{
-        const d = JSON.parse(r.result);
-        if(d && d.app==='pitchmate-survey-response' && d.surveyId===s.id && d.answers){ s.responses = s.responses||[]; s.responses.push({at:d.at||Date.now(), answers:d.answers}); ok++; }
-        else bad++;
-      }catch(e){ bad++; }
-      done();
-    };
-    r.onerror = ()=>{ left--; bad++; done(); };
-    r.readAsText(f);
-  });
 }
 
 /* ---------- 初始化 ---------- */
