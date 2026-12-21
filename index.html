@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PitchMate 路演陪练 · 排练训练系统（原型 v0.1）</title>
+<title>PitchMate 路演伙伴 · 排练训练系统（原型 v0.1）</title>
 <style>
 :root{
   --bg:#f5f7fa; --card:#ffffff; --ink:#1f2937; --ink2:#6b7280;
@@ -112,7 +112,7 @@ footer{max-width:1080px;margin:0 auto;padding:0 20px 40px;color:var(--ink2);font
 <body>
 
 <header class="topbar">
-  <div class="brand">🎤 PitchMate 路演陪练 <span class="tag">原型 v0.1 · 对应方案第一步：语音分析</span></div>
+  <div class="brand">PitchMate 路演伙伴 <span class="tag">原型 v0.1 · 对应方案第一步：语音分析</span></div>
   <nav id="nav">
     <button data-view="dash" class="on">工作台</button>
     <button data-view="practice">开始排练</button>
@@ -190,7 +190,7 @@ footer{max-width:1080px;margin:0 auto;padding:0 20px 40px;color:var(--ink2);font
 <section id="view-survey" class="view"><div id="survey-body"></div></section>
 
 </main>
-<footer>PitchMate 路演陪练 · 原型版。录像、转写与指标全部在本机浏览器内处理；正式版方案见《路演排练训练系统产品方案.docx》。</footer>
+<footer>PitchMate 路演伙伴 · 原型版。录像、转写与指标全部在本机浏览器内处理；正式版方案见《路演排练训练系统产品方案.docx》。</footer>
 
 <script>
 "use strict";
@@ -286,7 +286,7 @@ function renderDash(){
     return '<tr class="clickable" data-open="'+s.id+'"><td>'+escHtml(s.name)+'</td><td>'+new Date(s.createdAt).toLocaleString('zh-CN',{hour12:false})+'</td><td>'+fmtT(s.durationSec||0)+'</td><td>'+(m.avgSpeed||0)+' 字/分</td><td>'+(m.fillerCount||0)+' 次</td></tr>';
   }).join('');
   el.innerHTML =
-  '<div class="card"><h1>上台前，把该犯的错都犯完</h1>'
+  '<div class="card"><h1>路演排练训练系统</h1>'
   +'<p>对着摄像头完整讲一轮，系统自动测出语速、口头禅、停顿、音量和每页用时，生成能定位到具体时间点的表现报告；再请往届获资团队在报告上逐条批注。下面是系统四个模块的当前状态：</p>'
   +'<div class="grid g4">'+modules.map(m=>
      '<div class="card" style="margin:0"><h3 style="margin-top:0">'+m[0]+'</h3><p class="muted" style="margin:0">'+m[1]+'</p>'+(m[3]?'<span class="badge '+m[3]+'">'+m[2]+'</span>':'<span class="badge">'+m[2]+'</span>')+'</div>').join('')
